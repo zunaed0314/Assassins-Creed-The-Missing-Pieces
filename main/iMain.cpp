@@ -1,9 +1,10 @@
 
-
 #include<iostream>
 using namespace std;
 #include<fstream>
 # include "iGraphics.h"
+#include <cstring>
+#include <ctime>
 //#include "level3.h"
 
 
@@ -29,25 +30,15 @@ double dx = 10;
 double dy = 10;
 
 //void change();
+void playerTick();
 //void enemyMove();
 void enemyMove1();
 void coinMove1();
-void plusMove();
-void steel();
 void heroAttack();
 void change();
-void cactusmove();
 //void N_Attack();
 //void I_Attac();
-void bgcgange();
-void render();
 //void enemyMovement();
-void plusMovement();
-void eagleMovement();
-void enemyMovement1();
-void coinMovement1();
-void bossMovement1();
-void coinShow();
 
 char BC[4][20] = { "BC\\12.bmp", "BC\\8.bmp", "BC\\14.bmp", "BC\\11.bmp" };
 
@@ -207,7 +198,6 @@ bool level4 = false;
 
 
 //RENDERING
-int position[200];
 
 
 char image[200][40] = { "new1\\1.bmp", "new1\\2.bmp", "new1\\3.bmp", "new1\\4.bmp", "new1\\5.bmp", "new1\\6.bmp", "new1\\7.bmp", "new1\\8.bmp", "new1\\9.bmp", "new1\\10.bmp",
@@ -521,8 +511,8 @@ bool pausebar = true;
 bool saveyes = false;
 bool saveno = false;
 int ei = 0;
-int bx = 350, by = 550,b1x=350,b1y=550;
-int bdy = 89, ex = 1200, ey = 550,e1x=1200,e1y=550, edx = 100;
+int bx = 350, by = 550, b1x = 350, b1y = 550;
+int bdy = 89, ex = 1200, ey = 550, e1x = 1200, e1y = 550, edx = 100;
 bool bomb = false;
 bool eaglec = false;
 
@@ -532,345 +522,480 @@ int gamesave = 0;
 
 
 
-void readfile(){
+// ============================================================================
+//  Helpers added during cleanup
+// ============================================================================
+int bosscount = 0;   // (moved up from the middle of the file; used by resetGameState)
+#define ARRAY_COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
-	ifstream fp2;
-	fp2.open("gamesave.txt", ios::in);
-
-	for (int q = 0; q < 77; q++)
-	{
-
-		fp2 >> xx;
-		if (q == 0)
-		{
-			j = xx;
-		}
-		if (q == 1)
-		{
-			i = xx;
-		}
-		if (q == 2)
-		{
-			RENDER = xx;
-			RENDER = 1;
-		}
-		if (q == 3)
-		{
-			level1 = xx;
-		}
-		if (q == 4)
-		{
-			level2 = xx;
-		}
-		if (q == 5)
-		{
-			showEnemy1 = xx;
-			//showEnemy1 = true;
-		}
-		if (q == 6)
-		{
-			showEnemy2 = xx;
-		}
-		if (q == 7)
-		{
-			showBoss1 = xx;
-		}
-		if (q == 8)
-		{
-			showBoss2 = xx;
-		}
-		if (q == 9)
-		{
-			showCoin = xx;
-			//showCoin = 1;
-		}
-		if (q == 10)
-		{
-			showCoin2 = xx;
-			//showCoin2 = 1;
-		}
-		if (q == 11)
-		{
-			showPlus = xx;
-			//showPlus = 1;
-		}
-		if (q == 12)
-		{
-			showCactus = xx;
-			//showCactus = 1;
-		}
-		if (q == 13)
-		{
-			assCoX = xx;
-		}
-		if (q == 14)
-		{
-			assCoY = xx;
-		}
-		if (q == 15)
-		{
-			cx = xx;
-			//cx = true;
-		}
-		if (q == 16)
-		{
-			cy = xx;
-		}
-		if (q == 17)
-		{
-			cx2 = xx;
-			//cx2 = true;
-		}
-		if (q == 18)
-		{
-			cy2 = xx;
-		}
-		if (q == 19)
-		{
-			plusx = xx;
-		}
-		if (q == 20)
-		{
-			plusy = xx;
-		}
-		if (q == 21)
-		{
-			cactusX = xx;
-		}
-		if (q == 22)
-		{
-			cactusY = xx;
-		}
-		if (q == 23)
-		{
-			AssCoJump = xx;
-		}
-		if (q == 24)
-		{
-			enemyX1 = xx;
-		}
-		if (q == 25)
-		{
-			enemyY1 = xx;
-		}
-		if (q == 26)
-		{
-			enemyX3 = xx;
-		}
-		if (q == 27)
-		{
-			enemyY3 = xx;
-		}
-		if (q == 28)
-		{
-			bossX1 = xx;
-		}
-		if (q == 29)
-		{
-			bossY1 = xx;
-		}
-		if (q == 30)
-		{
-			bossX3 = xx;
-		}
-		if (q == 31)
-		{
-			bossY3 = xx;
-		}
-		if (q == 32)
-		{
-			assRunRev = xx;
-		}
-		if (q == 33)
-		{
-			assRUN = xx;
-		}
-		if (q == 34)
-		{
-			standCounter = xx;
-			//standCounter = 0;
-		}
-		if (q == 35)
-		{
-			n_attack = xx;
-		}
-		if (q == 36)
-		{
-			coinindex = xx;
-		}
-		if (q == 37)
-		{
-			enemyIndex1 = xx;
-		}
-		if (q == 38)
-		{
-			enemyIndex3 = xx;
-		}
-		if (q == 39)
-		{
-			bossIndex1 = xx;
-		}
-		if (q == 40)
-		{
-			bossIndex3 = xx;
-		}
-		if (q == 41)
-		{
-			hit1 = xx;
-		}
-		if (q == 42)
-		{
-			hit2 = xx;
-		}
-		if (q == 43)
-		{
-			asd = xx;
-		}
-		if (q == 44)
-		{
-			hindex = xx;
-		}
-		if (q == 45)
-		{
-			standPosition = xx;
-			//standPosition = true;
-		}
-		if (q == 46)
-		{
-			runforcheck = xx;
-			//runforcheck = false;
-		}
-		if (q == 47)
-		{
-			runrevcheck = xx;
-			//runrevcheck = false;
-		}
-		if (q == 48)
-		{
-			face = xx;
-		}
-		if (q == 49)
-		{
-			standPositionleft = xx;
-		}
-		if (q == 50)
-		{
-			left_index = xx;
-		}
-		if (q == 51)
-		{
-			P = xx;
-			P = 1;
-		}
-		if (q == 52)
-		{
-			gamesave = xx;
-		}
-		if (q == 53)
-		{
-			enemyX5 = xx;
-		}
-		if (q == 54)
-		{
-			enemyY5 = xx;
-		}
-		if (q == 55)
-		{
-			enemyX7 = xx;
-		}
-		if (q == 56)
-		{
-			enemyY7 = xx;
-		}
-		if (q == 57)
-		{
-			bossX5 = xx;
-		}
-		if (q == 58)
-		{
-			bossY5 = xx;
-		}
-		if (q == 59)
-		{
-			bossX7 = xx;
-		}
-		if (q == 60)
-		{
-			bossY7 = xx;
-		}
-		if (q == 61)
-		{
-			showEnemy3 = xx;
-		}
-		if (q == 62)
-		{
-			showEnemy4 = xx;
-		}
-		if (q == 63)
-		{
-			showBoss3 = xx;
-		}
-		if (q == 64)
-		{
-			showBoss4 = xx;
-		}
-		if (q == 65)
-		{
-			showSnake = xx;
-		}
-		if (q == 66)
-		{
-			showThorn = xx;
-		}
-		if (q == 67)
-		{
-			snakeX = xx;
-		}
-		if (q == 68)
-		{
-			snakeY = xx;
-		}
-		if (q == 69)
-		{
-			thornX = xx;
-		}
-		if (q == 70)
-		{
-			thornY = xx;
-		}
-		if (q == 71)
-		{
-			level3 = xx;
-		}
-		if (q == 72)
-		{
-			level4 = xx;
-		}
-		if (q == 73)
-		{
-			puzzlelevel1 = xx;
-		}
-		if (q == 74)
-		{
-			puzzlelevel2 = xx;
-		}
-		if (q == 75)
-		{
-			puzzlelevel3 = xx;
-		}
-		if (q == 76)
-		{
-			puzzlelevel4 = xx;
-		}
-	}
-	fp2.close();
+static int iSafeIndex(int idx, int count)
+{
+	if (idx < 0) return 0;
+	if (idx >= count) return count - 1;
+	return idx;
 }
 
+// bounds-checked access to the sprite-name tables.  Several game variables used to
+// run past the end of their tables (health, score, boss hit-bars, enemy frames...)
+// which fed garbage filenames to the image loader.
+#define SAFE(a, idx) (a[iSafeIndex((idx), ARRAY_COUNT(a))])
+
+bool iFileExists(const char *filename);   // iGraphics.h
+void iShowBMP2Flip(int x, int y, char filename[], int ignoreColor);
+
+static bool attackSpent = false;           // each swing gets exactly one hit check
+static double bgScroll = 0.0;              // background offset in pixels (sub-pixel smooth)
+static double jumpTime = 0.0;
+static double hurtTimer = 0.0;             // >0 : hazard hits are ignored (grace period)
+static double nLastPress = 0.0;            // time of the last 'N' press (normal-attack counter expires)
+static bool eagleBombed = false;
+static bool walkBlocked[8] = { false };    // set by the logic tick: enemy k is parked in front of the hero
+#define HURT_COOLDOWN 0.9
+
+// ---------------------------------------------------------------- audio ------
+// Effects live either in Sound\ or in the game folder; the old code mixed both and
+// played the Windows "ding" for any file it couldn't find.
+static bool fileExists(const char *path)
+{
+	DWORD a = GetFileAttributesA(path);
+	return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static void playSfx(const char *name)
+{
+	if (!soundon) return;
+	const char *base = strrchr(name, '\\');
+	base = base ? base + 1 : name;
+
+	char path[300];
+	sprintf(path, "Sound\\%s", base);
+	if (!fileExists(path))
+	{
+		strcpy(path, base);
+		if (!fileExists(path)) return;
+	}
+	PlaySound(path, NULL, SND_ASYNC | SND_FILENAME | SND_NODEFAULT);
+}
+
+static double getTimeSec()
+{
+	static LARGE_INTEGER freq;
+	static bool init = false;
+	if (!init) { QueryPerformanceFrequency(&freq); init = true; }
+	LARGE_INTEGER t;
+	QueryPerformanceCounter(&t);
+	return (double)t.QuadPart / (double)freq.QuadPart;
+}
+
+static bool gameplayActive()
+{
+	return gameOn && !gameover && (level1 || level2 || level3 || level4);
+}
+
+static bool anyAttackActive()
+{
+	return attackFIRE || normal_attack || ICE_ATTACK;
+}
+
+static void clampPlayerStats()
+{
+	if (hindex < 0) hindex = 0;
+	if (hindex > 6) hindex = 6;
+	if (asd < 0) asd = 0;
+	if (asd > 51) asd = 51;
+	if (hit < 0) hit = 0;
+}
+
+static void resetEagle()
+{
+	eaglec = false; bomb = false;
+	ex = 1200; ey = 550; e1x = 1200; e1y = 550;
+	bx = 350; by = 550; b1x = 350; b1y = 550;
+	bdy = 89; ei = 0; eagleBombed = false;
+}
+
+void setEnemyVariables(); void setBossVariables(); void setCoinVariables();
+void setPlusVariables(); void setCactusVariables(); void setThornVariables(); void setSnakeVariables();
+
+// Everything that must be clean when a run starts.  Before, "New game" only reset a
+// handful of values: gameover stayed true forever after the first death, bosses,
+// treasure chest, eagle and the level flags leaked into the next run.
+static void resetGameState()
+{
+	gameover = false; pause = false; save = false; pausebar = true;
+	saveyes = false; saveno = false; pause1 = pause2 = pause3 = false;
+	RENDER = true; P = 1; bgScroll = 0.0; hurtTimer = 0.0; nLastPress = 0.0;
+
+	level1 = level2 = level3 = level4 = false;
+	puzzlelevel1 = puzzlelevel2 = puzzlelevel3 = puzzlelevel4 = false;
+	puzzle1 = puzzle2 = puzzle3 = puzzle4 = true;
+	puzzle12 = puzzle22 = puzzle32 = puzzle42 = false;
+	puzzlem = false;
+
+	showEnemy1 = true; showEnemy2 = showEnemy3 = showEnemy4 = false;
+	showBoss1 = showBoss2 = showBoss3 = showBoss4 = false;
+	show_enemy1 = show_enemy2 = show_enemy3 = show_enemy4 = 0;
+	show_boss1 = show_boss2 = show_boss3 = show_boss4 = 0;
+	show_coin1 = show_coin2 = show_cactus = show_plus = show_treasure1 = 0;
+	showCoin = showCoin2 = showPlus = true;
+	showCactus = showThorn = false;
+	showTreasure = false;
+	treasurecheck = 0; treasureindex = 0; resetEagle(); attackFIRE = normal_attack = ICE_ATTACK = false; jump = false; AssCoJump = 0; bgScroll = 0.0; treasurecheck = 0; treasureindex = 0;
+
+	hit = hit1 = hit2 = hit3 = hit4 = 0;
+	hindex = 0; asd = 0; tc = tc2 = tp = 0;
+	bosscount = bosscount2 = bosscount3 = bosscount4 = 0;
+	enemycount = enemycount2 = enemycount3 = enemycount4 = 0;
+	bosshealth1index = 0;
+	bossX1 = bossX3 = bossX5 = bossX7 = 0;
+
+	assCoX = 80; assCoY = 99; face = 0;
+	jump = false; jumpUp = false; jumpTime = 0.0; AssCoJump = 0; assCoJump2 = 0;
+	attackFIRE = normal_attack = ICE_ATTACK = false;
+	attackreal = n_attack = ice_attack = 0; n = 0; attackSpent = false;
+	standPosition = true; runforcheck = runrevcheck = false; standCounter = 0;
+	assRUN = assRunRev = assSTAND = left_index = 0;
+
+	resetEagle();
+	setEnemyVariables(); setBossVariables(); setCoinVariables(); setPlusVariables();
+	setCactusVariables(); setThornVariables(); setSnakeVariables();
+}
+
+// ------------------------------------------------------------ save / load ----
+#define SAVE_VALUES 77
+
+static bool loadSaveValues(int v[SAVE_VALUES])
+{
+	ifstream f("gamesave.txt");
+	if (!f.is_open()) return false;
+	for (int q = 0; q < SAVE_VALUES; q++)
+		if (!(f >> v[q])) v[q] = 0;
+	return true;
+}
+
+static bool hasSavedGame()
+{
+	int v[SAVE_VALUES];
+	return loadSaveValues(v) && v[52] == 1;
+}
+
+static void saveGame()
+{
+	int v[SAVE_VALUES] = {
+		j, i, RENDER, level1, level2, showEnemy1, showEnemy2, showBoss1, showBoss2, showCoin,
+		showCoin2, showPlus, showCactus, (int)assCoX, (int)assCoY, cx, cy, cx2, cy2, plusx,
+		plusy, cactusX, cactusY, AssCoJump, enemyX1, enemyY1, enemyX3, enemyY3, bossX1, bossY1,
+		bossX3, bossY3, assRunRev, assRUN, standCounter, n_attack, coinindex, enemyIndex1, enemyIndex3, bossIndex1,
+		bossIndex3, hit1, hit2, asd, hindex, standPosition, runforcheck, runrevcheck, face, standPositionleft,
+		left_index, P, 1 /*gamesave*/, enemyX5, enemyY5, enemyX7, enemyY7, bossX5, bossY5, bossX7,
+		bossY7, showEnemy3, showEnemy4, showBoss3, showBoss4, showSnake, showThorn, snakeX, snakeY, thornX,
+		thornY, level3, level4, puzzlelevel1, puzzlelevel2, puzzlelevel3, puzzlelevel4 };
+
+	ofstream fp("gamesave.txt");
+	if (!fp.is_open()) return;
+	for (int q = 0; q < SAVE_VALUES; q++)
+		fp << v[q] << endl;
+	gamesave = 1;
+}
+
+void readfile()
+{
+	int v[SAVE_VALUES];
+	if (!loadSaveValues(v)) return;
+
+	j = v[0]; i = v[1]; RENDER = true;
+	level1 = v[3] != 0; level2 = v[4] != 0;
+	showEnemy1 = v[5] != 0; showEnemy2 = v[6] != 0; showBoss1 = v[7] != 0; showBoss2 = v[8] != 0;
+	showCoin = v[9] != 0; showCoin2 = v[10] != 0; showPlus = v[11] != 0; showCactus = v[12] != 0;
+	assCoX = (float)v[13]; assCoY = (float)v[14];
+	cx = v[15]; cy = v[16]; cx2 = v[17]; cy2 = v[18]; plusx = v[19]; plusy = v[20];
+	cactusX = v[21]; cactusY = v[22]; AssCoJump = v[23];
+	enemyX1 = v[24]; enemyY1 = v[25]; enemyX3 = v[26]; enemyY3 = v[27];
+	bossX1 = v[28]; bossY1 = v[29]; bossX3 = v[30]; bossY3 = v[31];
+	assRunRev = v[32]; assRUN = v[33]; standCounter = v[34]; n_attack = v[35]; coinindex = v[36];
+	enemyIndex1 = v[37]; enemyIndex3 = v[38]; bossIndex1 = v[39]; bossIndex3 = v[40];
+	hit1 = v[41]; hit2 = v[42]; asd = v[43]; hindex = v[44];
+	standPosition = v[45] != 0; runforcheck = v[46] != 0; runrevcheck = v[47] != 0;
+	face = v[48]; standPositionleft = v[49] != 0; left_index = v[50]; P = 1; gamesave = v[52];
+	enemyX5 = v[53]; enemyY5 = v[54]; enemyX7 = v[55]; enemyY7 = v[56];
+	bossX5 = v[57]; bossY5 = v[58]; bossX7 = v[59]; bossY7 = v[60];
+	showEnemy3 = v[61] != 0; showEnemy4 = v[62] != 0; showBoss3 = v[63] != 0; showBoss4 = v[64] != 0;
+	showSnake = v[65] != 0; showThorn = v[66] != 0;
+	snakeX = v[67]; snakeY = v[68]; thornX = v[69]; thornY = v[70];
+	level3 = v[71] != 0; level4 = v[72] != 0;
+	puzzlelevel1 = v[73] != 0; puzzlelevel2 = v[74] != 0; puzzlelevel3 = v[75] != 0; puzzlelevel4 = v[76] != 0;
+
+	// state that isn't saved must not leak in from the previous session
+	gameover = false; pause = false; save = false; pausebar = true;
+	jump = false; jumpUp = false; AssCoJump = 0; assCoJump2 = 0; jumpTime = 0.0;
+	attackFIRE = normal_attack = ICE_ATTACK = false; attackSpent = false;
+	showTreasure = false;
+	treasurecheck = 0; treasureindex = 0; resetEagle(); attackFIRE = normal_attack = ICE_ATTACK = false; jump = false; AssCoJump = 0; bgScroll = 0.0; treasurecheck = 0; treasureindex = 0;
+	standPosition = true; standCounter = 0; bgScroll = 0.0; hurtTimer = 0.0;
+	resetEagle();
+	if (assRUN < 0 || assRUN > 7) assRUN = 0;
+	if (assRunRev < 0 || assRunRev > 7) assRunRev = 0;
+	if (left_index < 0 || left_index > 3) left_index = 0;
+	if (face != 0 && face != 1) face = 0;
+	if (hit1 < 0) hit1 = 0;
+	if (hit2 < 0) hit2 = 0;
+	// a save with no active level (e.g. written from a puzzle screen of an older build) is a blank screen
+	if (!level1 && !level2 && !level3 && !level4 &&
+		!puzzlelevel1 && !puzzlelevel2 && !puzzlelevel3 && !puzzlelevel4)
+		level1 = true;
+	clampPlayerStats();
+}
+
+// -------------------------------------------------- movement (dt based) ------
+//  Previously the hero was moved from inside iSpecialKeyboard, i.e. by Windows key
+//  auto-repeat: a ~0.5 s dead-zone after the first press, then an OS-dependent rate.
+//  The world scrolled in that same handler while the background scrolled on a
+//  *different* 20 ms timer, so layers drifted against each other.
+//  Now one timer reads the real key state and moves everything by elapsed time.
+#define PLAYER_SPEED    600.0    // px/s while the camera is not scrolling (old: 20px per repeat @30Hz)
+#define SCROLL_SPEED    300.0    // px/s camera scroll (old: 10px per repeat @30Hz = 6px per 20ms bg tick)
+#define PLAYER_PIN_X    350.0f   // hero stops here, the world scrolls instead
+#define JUMP_DURATION   0.45     // seconds, parabolic arc, apex = jumpLimit
+#define RUN_FRAME_TIME  0.040
+
+static bool keyIsDown(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+static void scrollWorld(double dt)
+{
+	static double acc10 = 0.0, acc12 = 0.0, acc9 = 0.0;
+	acc10 += SCROLL_SPEED * dt;
+	acc12 += SCROLL_SPEED * 1.2 * dt;
+	acc9  += SCROLL_SPEED * 0.9 * dt;
+	int d10 = (int)acc10; acc10 -= d10;
+	int d12 = (int)acc12; acc12 -= d12;
+	int d9  = (int)acc9;  acc9  -= d9;
+
+	cx -= d10; cx2 -= d10;
+	enemyX1 -= d10; bossX1 -= d10; plusx -= d10;
+	enemyX3 -= d10; bossX3 -= d10;
+	enemyX5 -= d12; enemyX7 -= d12; bossX5 -= d12;
+	if (showBoss2 || showEnemy2) cactusX -= d9;
+	if (showBoss3 || showEnemy3) thornX -= d9;
+	snakeX -= d10;
+
+	if (RENDER) bgScroll += SCROLL_SPEED * dt;
+}
+
+// ------------------------------------------------ smooth character movement ----
+//  Enemies, bosses, the snake and the eagle used to hop in fixed steps from their
+//  logic timers (6 px every 60 ms = 16 fps, the eagle 100 px every 200 ms).  The logic
+//  ticks still decide *what happens*; the walking itself now runs every frame from
+//  real elapsed time, at the same average speeds as before.
+#define WALK_SPEED   100.0    // px/s  (6 px / 60 ms)
+#define SNAKE_SPEED  200.0    // px/s  (6 px / 30 ms)
+#define EAGLE_SPEED  500.0    // px/s  (100 px / 200 ms)
+
+static void moveCharacters(double dt)
+{
+	static double walkAcc = 0.0, snakeAcc = 0.0, eagleAcc = 0.0;
+
+	// same priority chain as enemyMove1(): only the first visible one is processed
+	int *xs[8] = { &enemyX1, &enemyX3, &enemyX5, &enemyX7, &bossX1, &bossX3, &bossX5, &bossX7 };
+	bool vis[8] = { showEnemy1 || show_enemy1 == 1, showEnemy2, showEnemy3, showEnemy4,
+	                showBoss1 || show_boss1 == 1, showBoss2, showBoss3, showBoss4 };
+	for (int k = 0; k < 8; k++)
+	{
+		if (!vis[k]) continue;
+		if (walkBlocked[k])
+			walkAcc = 0.0;
+		else
+		{
+			walkAcc += WALK_SPEED * dt;
+			int d = (int)walkAcc;
+			walkAcc -= d;
+			*xs[k] -= d;
+		}
+		break;
+	}
+
+	if (level4 && showSnake)
+	{
+		snakeAcc += SNAKE_SPEED * dt;
+		int d = (int)snakeAcc;
+		snakeAcc -= d;
+		snakeX -= d;
+	}
+
+	if (eaglec && ex > -400)
+	{
+		eagleAcc += EAGLE_SPEED * dt;
+		int d = (int)eagleAcc;
+		eagleAcc -= d;
+		ex -= d;
+		if (!eagleBombed && ex <= 400) { eagleBombed = true; bomb = true; }
+	}
+}
+
+void playerTick()
+{
+	static double lastTime = 0.0, stepTimer = 0.0, runTimer = 0.0;
+	double now = getTimeSec();
+	double dt = now - lastTime;
+	lastTime = now;
+	if (dt <= 0.0) return;
+	if (dt > 0.05) dt = 0.05;          // don't teleport after a hitch / window drag
+
+	if (pause || !gameplayActive()) return;
+	if (hurtTimer > 0.0) hurtTimer -= dt;
+	if (n > 0 && now - nLastPress > 1.2) n = 0;     // a half-finished 2-tap combo expires
+	moveCharacters(dt);
+
+	bool focused = (GetActiveWindow() != NULL);
+	bool wantLeft  = focused && (keyIsDown(VK_LEFT)  || keyIsDown('A'));
+	bool wantRight = focused && (keyIsDown(VK_RIGHT) || keyIsDown('D'));
+	if (wantLeft && wantRight) wantLeft = wantRight = false;
+	if (anyAttackActive()) wantLeft = wantRight = false;     // a swing roots the hero briefly
+
+	// ---- jump arc
+	if (jump)
+	{
+		jumpTime += dt;
+		double s = jumpTime / JUMP_DURATION;
+		if (s >= 1.0) { jump = false; jumpUp = false; AssCoJump = 0; }
+		else { AssCoJump = (int)(4.0 * jumpLimit * s * (1.0 - s)); jumpUp = (s < 0.5); }
+		assCoJump2 = AssCoJump;
+	}
+
+	bool pinnable = !showTreasure;
+
+	if (wantRight)
+	{
+		face = 0; runforcheck = true; runrevcheck = false;
+		standPosition = false; standCounter = 0;
+
+		if (pinnable)
+		{
+			if (assCoX < PLAYER_PIN_X)
+			{
+				assCoX += (float)(PLAYER_SPEED * dt);
+				if (assCoX > PLAYER_PIN_X) assCoX = PLAYER_PIN_X;
+			}
+			else if (level4 && showBoss4)
+				assCoX += (float)(120.0 * dt);              // may creep toward the boss
+			else
+			{
+				assCoX -= (float)(240.0 * dt);               // e.g. after loading a save
+				if (assCoX < PLAYER_PIN_X) assCoX = PLAYER_PIN_X;
+			}
+		}
+		else
+			assCoX += (float)(PLAYER_SPEED * dt);
+		if (assCoX > (float)(width * 200 - 80)) assCoX = (float)(width * 200 - 80);
+
+		if (pinnable && assCoX >= 300.0f) scrollWorld(dt);
+
+		// respawn timers: the old code counted one step per key-repeat (~30/s)
+		stepTimer += dt * 30.0;
+		while (stepTimer >= 1.0)
+		{
+			stepTimer -= 1.0;
+			tc++;
+			if (tc >= 150) { showCoin = true; cx = 1000; tc = 0; }
+			tc2++;
+			if (tc2 >= 200) { showCoin2 = true; cx2 = 1000; tc2 = 0; }
+			tp++;
+		}
+	}
+	else if (wantLeft)
+	{
+		face = 1; runrevcheck = true; runforcheck = false;
+		standPosition = false; standCounter = 0;
+		assCoX -= (float)(PLAYER_SPEED * dt);
+		if (assCoX < 0.0f) assCoX = 0.0f;
+	}
+	else if (!jump)
+		standPosition = true;
+
+	// ---- run-cycle animation
+	if (wantLeft || wantRight)
+	{
+		runTimer += dt;
+		while (runTimer >= RUN_FRAME_TIME)
+		{
+			runTimer -= RUN_FRAME_TIME;
+			if (wantRight) assRUN = (assRUN + 1) % 8; else assRunRev = (assRunRev + 1) % 8;
+		}
+	}
+	else runTimer = 0.0;
+}
+
+// idle animation (was driven by a 15 ms timer = a 64 fps flicker through 4 frames)
+void change()
+{
+	if (pause) return;
+	if (face == 0) { assSTAND++; if (assSTAND >= 4) assSTAND = 0; }
+	else           { left_index++; if (left_index >= 4) left_index = 0; }
+}
+
+// attack / chest animation (was a 1 ms timer: whole swing lasted ~50 ms and was never visible)
+void heroAttack()
+{
+	if (pause) return;
+	if (attackFIRE)
+	{
+		attackreal++;
+		if (attackreal >= 5) { attackFIRE = false; attackreal = 0; }
+	}
+	else if (normal_attack)
+	{
+		n_attack++;
+		if (n_attack >= 3) { normal_attack = false; n_attack = 0; }
+	}
+	else if (ICE_ATTACK)
+	{
+		ice_attack++;
+		if (ice_attack >= 4) { ICE_ATTACK = false; ice_attack = 0; }
+	}
+
+	static int chestTick = 0;
+	if (showTreasure && treasurecheck == 0)
+	{
+		if (++chestTick >= 2)
+		{
+			chestTick = 0;
+			treasureindex++;
+			if (treasureindex >= 6) { treasureindex = 6; treasurecheck++; }
+		}
+	}
+}
+
+// background: 200 slices of 6px, scrolled by an arbitrary pixel offset (not in 6px jumps)
+static void drawBackground(char names[][40])
+{
+	const int total = slice * width;                  // 1200
+	int off = ((int)bgScroll) % total;
+	if (off < 0) off += total;
+	for (int k = 0; k < slice; k++)
+	{
+		int px = k * width - off;
+		if (px < 0) px += total;
+		iShowBMP(px, 0, names[k]);
+		if (px > total - width) iShowBMP(px - total, 0, names[k]);   // slice straddles the seam
+	}
+}
+
+static void drawHeroStand(int px, int py)
+{
+	if (face == 1)
+	{
+		char *leftFrame = SAFE(STAND_LEFT, left_index);
+		if (iFileExists(leftFrame)) { iShowBMP2(px, py, leftFrame, 0); return; }
+		iShowBMP2Flip(px, py, SAFE(STAND, assSTAND), 0);   // no left art on disk: mirror the right-facing one
+		return;
+	}
+	iShowBMP2(px, py, SAFE(STAND, assSTAND), 0);
+}
 
 bool gamestart = true;
 
 void iDraw()
 {
+	clampPlayerStats();
 	iClear();
 
 	if (gamestart)
@@ -879,6 +1004,7 @@ void iDraw()
 		iShowImage(0, 0, 1200, 700, st);
 		iSetColor(r, g, b);
 		iText(500, 70, "Press S Key", GLUT_BITMAP_TIMES_ROMAN_24);
+		gameover = false;
 	}
 
 
@@ -1008,24 +1134,20 @@ void iDraw()
 
 
 
-	//iShowBMP2(assCoX, assCoY, RUN[assRUN], 0);
+	//iShowBMP2(assCoX, assCoY, SAFE(RUN, assRUN), 0);
 
 
 	if (gameOn == true && level1 == true)
 	{
 		//RENDERING
-		for (i = 0; i < 200; i++)
-		{
-			{
-				iShowBMP(position[i], 0, image[i]);
-			}
-		}
+		drawBackground(image);
+		gameover = false;
 
 		//SCORE
 		if (asd >= 0 && asd < 1000)
 		{
-			
-			iShowBMP2(535, 570, ASD[asd], 0);
+
+			iShowBMP2(535, 570, SAFE(ASD, asd), 0);
 		}
 
 		//PLUS
@@ -1076,11 +1198,11 @@ void iDraw()
 				{
 					if (runrevcheck)
 					{
-						iShowBMP2(assCoX, assCoY + 7, RUNREV[assRunRev], 0);
+						iShowBMP2(assCoX, assCoY + 7, SAFE(RUNREV, assRunRev), 0);
 					}
 					else if (runforcheck)
 					{
-						iShowBMP2(assCoX, assCoY, RUN[assRUN], 0);
+						iShowBMP2(assCoX, assCoY, SAFE(RUN, assRUN), 0);
 					}
 
 					standCounter++;
@@ -1094,50 +1216,50 @@ void iDraw()
 				else if (attackFIRE)
 				{
 
-					iShowBMP2(assCoX + 20, assCoY, FIRE[attackreal], 0);
+					iShowBMP2(assCoX + 20, assCoY, SAFE(FIRE, attackreal), 0);
 					assSTAND = 0;
 					//attackcount++;
 
 				}
 				else if (normal_attack)
 				{
-					iShowBMP2(assCoX, assCoY, realattack[n_attack], 0);
+					iShowBMP2(assCoX, assCoY, SAFE(realattack, n_attack), 0);
 				}
 				else if (ICE_ATTACK)
 				{
-					iShowBMP2(assCoX, assCoY - 15, iceattack[ice_attack], 0);
+					iShowBMP2(assCoX, assCoY - 15, SAFE(iceattack, ice_attack), 0);
 				}
 				else if (standPosition)
 				{
 					if (face == 0)
 					{
-						iShowBMP2(assCoX, assCoY, STAND[assSTAND], 0);
+						drawHeroStand(assCoX, assCoY);
 					}
 					else if (face == 1)
 					{
-						iShowBMP2(assCoX, assCoY, STAND_LEFT[left_index], 0);
+						drawHeroStand(assCoX, assCoY);
 					}
 				}
 			}
 			if (showCoin || show_coin1 == 1)
 			{
-				iShowBMP2(cx - 100, cy + 40, coin[coinindex], 0);
+				iShowBMP2(cx - 100, cy + 40, SAFE(coin, coinindex), 0);
 			}
 			if (showCoin2 || show_coin2 == 1)
 			{
-				iShowBMP2(cx2 - 10, cy2 + 40, coin[coinindex], 0);
+				iShowBMP2(cx2 - 10, cy2 + 40, SAFE(coin, coinindex), 0);
 			}
 			if (showEnemy1 || show_enemy1 == 1)
 			{
-				iShowBMP2(enemyX1 - 100, enemyY1 + 36, soldier[enemyIndex1], 0);
+				iShowBMP2(enemyX1 - 100, enemyY1 + 36, SAFE(soldier, enemyIndex1), 0);
 			}
 			else if ((showEnemy1 == false || show_enemy1 == 0) && (showBoss1 == true || show_boss1 == 1))
 			{
-				iShowBMP2(bossX1 - 100, bossY1 + 112, boss1[bossIndex1], 0);
+				iShowBMP2(bossX1 - 100, bossY1 + 112, SAFE(boss1, bossIndex1), 0);
 			}
 			else if ((showBoss1 == false || show_boss1 == 0) && (showTreasure == true || show_treasure1 == 1))
 			{
-				iShowBMP2(treasurex, treasurey, treasure[treasureindex], 0);
+				iShowBMP2(treasurex, treasurey, SAFE(treasure, treasureindex), 0);
 				//iShowBMP2(1015, 200, "puzzle1.bmp", 0);
 				iShowBMP2(1000, 600, "menu\\next1.bmp", 0);
 				iShowBMP2(940, 600, "menu\\next2.bmp", 0);
@@ -1149,14 +1271,14 @@ void iDraw()
 		else if (pause)
 		{
 			if (runforcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2, RUN[assRUN2], 0);
+				iShowBMP2(assCoX2, assCoY2, SAFE(RUN, assRUN2), 0);
 			}
 			else if (runrevcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2 + 7, RUNREV[assRunRev2], 0);
+				iShowBMP2(assCoX2, assCoY2 + 7, SAFE(RUNREV, assRunRev2), 0);
 			}
 			else if (standPosition)
 			{
-				iShowBMP2(assCoX4, assCoY4, STAND[assSTAND2], 0);
+				drawHeroStand(assCoX4, assCoY4);
 			}
 			//else if (jump)
 			//{
@@ -1171,19 +1293,19 @@ void iDraw()
 			//}
 			if (showEnemy1 || show_enemy1 == 1)
 			{
-				iShowBMP2(enemyX2 - 100, enemyY2 + 36, soldier[enemyIndex2], 0);
+				iShowBMP2(enemyX2 - 100, enemyY2 + 36, SAFE(soldier, enemyIndex2), 0);
 			}
 			else if ((showEnemy1 == false || show_enemy1 == 0) && (showBoss1 == true || show_boss1 == 1))
 			{
-				iShowBMP2(bossX2 - 100, bossY2 + 112, boss1[bossindex2], 0);
+				iShowBMP2(bossX2 - 100, bossY2 + 112, SAFE(boss1, bossindex2), 0);
 			}
 			if (showCoin || show_coin1 == 1)
 			{
-				iShowBMP2(cx1 - 100, cy1 + 40, coin[coinindex1], 0);
+				iShowBMP2(cx1 - 100, cy1 + 40, SAFE(coin, coinindex1), 0);
 			}
 			if (showCoin2 || show_coin2 == 1)
 			{
-				iShowBMP2(cx3 - 10, cy3 + 40, coin[coinindex], 0);
+				iShowBMP2(cx3 - 10, cy3 + 40, SAFE(coin, coinindex), 0);
 			}
 			RENDER = false;
 			if (pausebar)
@@ -1249,17 +1371,17 @@ void iDraw()
 		{
 			if (eagle_[j].eagleShow)
 			{
-				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, eagle[eagle_[j].eagleIndex], 0);
+				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, SAFE(eagle, eagle_[j].eagleIndex), 0);
 			}
 		}
 
 		//Assassin health
-		iShowBMP2(hx, hy, health[hindex], 0);
+		iShowBMP2(hx, hy, SAFE(health, hindex), 0);
 
 		//BOSSHEALTH
 		if (showBoss1){
-			//iShowBMP2(bhx1, bhy1, B1H[hit1], 0);
-			iShowBMP2(bhx1, bhy1, bosshealthone[hit1], 0);
+			//iShowBMP2(bhx1, bhy1, SAFE(B1H, hit1), 0);
+			iShowBMP2(bhx1, bhy1, SAFE(bosshealthone, hit1), 0);
 
 
 		}
@@ -1270,8 +1392,8 @@ void iDraw()
 
 		if (bomb == true)
 		{
-		iShowBMP(bx, by, blust[ei]);
-		//int bl = iLoadImage(blust[ei]);
+		iShowBMP(bx, by, SAFE(blust, ei));
+		//int bl = iLoadImage(SAFE(blust, ei));
 		//iShowImage(bx, by, 200, 200, bl);
 		}
 		*/
@@ -1333,11 +1455,10 @@ void iDraw()
 		//showBoss1 = false;
 		enemycount = 0;
 
-		for (i = 0; i < 200; i++)
-			iShowBMP(position[i], 0, image2[i]);
+		drawBackground(image2);
 
 		if (asd >= 0 && asd < 1000)
-			iShowBMP2(535, 570, ASD[asd], 0);
+			iShowBMP2(535, 570, SAFE(ASD, asd), 0);
 
 		if (!showTreasure)
 		{
@@ -1372,10 +1493,10 @@ void iDraw()
 				if (!standPosition)
 				{
 					if (runrevcheck)
-						iShowBMP2(assCoX, assCoY + 7, RUNREV[assRunRev], 0);
+						iShowBMP2(assCoX, assCoY + 7, SAFE(RUNREV, assRunRev), 0);
 
 					else if (runforcheck)
-						iShowBMP2(assCoX, assCoY, RUN[assRUN], 0);
+						iShowBMP2(assCoX, assCoY, SAFE(RUN, assRUN), 0);
 
 					standCounter++;
 					if (standCounter >= 12)
@@ -1387,18 +1508,18 @@ void iDraw()
 				}
 				else if (attackFIRE)
 				{
-					iShowBMP2(assCoX + 20, assCoY, FIRE[attackreal], 0);
+					iShowBMP2(assCoX + 20, assCoY, SAFE(FIRE, attackreal), 0);
 					assSTAND = 0;
 					//attackcount++;
 				}
 				else if (normal_attack)
-					iShowBMP2(assCoX, assCoY, realattack[n_attack], 0);
+					iShowBMP2(assCoX, assCoY, SAFE(realattack, n_attack), 0);
 
 				else if (ICE_ATTACK)
-					iShowBMP2(assCoX, assCoY - 15, iceattack[ice_attack], 0);
+					iShowBMP2(assCoX, assCoY - 15, SAFE(iceattack, ice_attack), 0);
 
 				else if (standPosition)
-					iShowBMP2(assCoX, assCoY, STAND[assSTAND], 0);
+					drawHeroStand(assCoX, assCoY);
 			}
 
 			if (showCactus){
@@ -1407,23 +1528,23 @@ void iDraw()
 
 			if (showCoin && !showTreasure)
 			{
-				iShowBMP2(cx - 100, cy + 40, coin[coinindex], 0);
+				iShowBMP2(cx - 100, cy + 40, SAFE(coin, coinindex), 0);
 			}
 			if (showCoin2 && !showTreasure)
 			{
-				iShowBMP2(cx2 - 30, cy2 + 40, coin[coinindex], 0);
+				iShowBMP2(cx2 - 30, cy2 + 40, SAFE(coin, coinindex), 0);
 			}
 
 			if (showEnemy2)
-				iShowBMP2(enemyX3 - 100, enemyY3 + 36, soldier2[enemyIndex3], 0);
+				iShowBMP2(enemyX3 - 100, enemyY3 + 36, SAFE(soldier2, enemyIndex3), 0);
 
 			else if (showEnemy2 == false && showBoss2 == true)
 			{
-				iShowBMP2(bossX3 - 100, bossY3 + 112, boss2[bossIndex3], 0);
+				iShowBMP2(bossX3 - 100, bossY3 + 112, SAFE(boss2, bossIndex3), 0);
 			}
 			else if (showBoss2 == false && showTreasure == true)
 			{
-				iShowBMP2(treasurex, treasurey, treasure[treasureindex], 0);
+				iShowBMP2(treasurex, treasurey, SAFE(treasure, treasureindex), 0);
 				//iShowBMP2(1015, 200, "puzzle1.bmp", 0);
 				iShowBMP2(1000, 600, "menu\\next1.bmp", 0);
 				iShowBMP2(940, 600, "menu\\next2.bmp", 0);
@@ -1435,14 +1556,14 @@ void iDraw()
 
 
 			if (runforcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2, RUN[assRUN2], 0);
+				iShowBMP2(assCoX2, assCoY2, SAFE(RUN, assRUN2), 0);
 			}
 			else if (runrevcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2 + 7, RUNREV[assRunRev2], 0);
+				iShowBMP2(assCoX2, assCoY2 + 7, SAFE(RUNREV, assRunRev2), 0);
 			}
 			else if (standPosition)
 			{
-				iShowBMP2(assCoX4, assCoY4, STAND[assSTAND2], 0);
+				drawHeroStand(assCoX4, assCoY4);
 			}
 			if (jump){
 				if (jumpUp)
@@ -1454,16 +1575,16 @@ void iDraw()
 
 
 			if (showEnemy2)
-				iShowBMP2(enemyX4 - 100, enemyY4 + 36, soldier2[enemyIndex4], 0);
+				iShowBMP2(enemyX4 - 100, enemyY4 + 36, SAFE(soldier2, enemyIndex4), 0);
 
 			else if (showEnemy2 == false && showBoss2 == true)
-				iShowBMP2(bossX4 - 100, bossY4 + 112, boss2[bossIndex4], 0);
+				iShowBMP2(bossX4 - 100, bossY4 + 112, SAFE(boss2, bossIndex4), 0);
 
 			if (showCoin)
-				iShowBMP2(cx1 - 100, cy1 + 40, coin[coinindex1], 0);
+				iShowBMP2(cx1 - 100, cy1 + 40, SAFE(coin, coinindex1), 0);
 
 			if (showCoin2)
-				iShowBMP2(cx3 - 30, cy3 + 40, coin[coinindex], 0);
+				iShowBMP2(cx3 - 30, cy3 + 40, SAFE(coin, coinindex), 0);
 
 			if (showCactus)
 			{
@@ -1534,15 +1655,15 @@ void iDraw()
 		for (int j = 0; j < eagleNUM; j++)
 		{
 			if (eagle_[j].eagleShow)
-				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, eagle[eagle_[j].eagleIndex], 0);
+				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, SAFE(eagle, eagle_[j].eagleIndex), 0);
 		}
 
 		//Assassin health
-		iShowBMP2(hx, hy, health[hindex], 0);
+		iShowBMP2(hx, hy, SAFE(health, hindex), 0);
 
 		//BOSSHEALTH
 		if (showBoss2)
-			iShowBMP2(bhx1, bhy1, B1H[hit2], 0);
+			iShowBMP2(bhx1, bhy1, SAFE(B1H, hit2), 0);
 
 
 		if (showBoss2 == true)
@@ -1556,7 +1677,7 @@ void iDraw()
 
 		if (bomb == true)
 		{
-			int bl = iLoadImage(blust[ei]);
+			int bl = iLoadImage(SAFE(blust, ei));
 			iShowImage(bx, by, 200, 200, bl);
 		}
 		if (gameover)
@@ -1612,12 +1733,11 @@ void iDraw()
 
 
 		//render
-		for (i = 0; i < 200; i++)
-			iShowBMP(position[i], 0, image3[i]);
+		drawBackground(image3);
 
 		//score
 		if (asd >= 0 && asd < 1000)
-			iShowBMP2(535, 570, ASD[asd], 0);
+			iShowBMP2(535, 570, SAFE(ASD, asd), 0);
 
 		//plus
 		if (!showTreasure)
@@ -1655,10 +1775,10 @@ void iDraw()
 				if (!standPosition)
 				{
 					if (runrevcheck)
-						iShowBMP2(assCoX, assCoY + 7, RUNREV[assRunRev], 0);
+						iShowBMP2(assCoX, assCoY + 7, SAFE(RUNREV, assRunRev), 0);
 
 					else if (runforcheck)
-						iShowBMP2(assCoX, assCoY, RUN[assRUN], 0);
+						iShowBMP2(assCoX, assCoY, SAFE(RUN, assRUN), 0);
 
 					standCounter++;
 					if (standCounter >= 12)
@@ -1670,18 +1790,18 @@ void iDraw()
 				}
 				else if (attackFIRE)
 				{
-					iShowBMP2(assCoX + 20, assCoY, FIRE[attackreal], 0);
+					iShowBMP2(assCoX + 20, assCoY, SAFE(FIRE, attackreal), 0);
 					assSTAND = 0;
 					attackcount++;
 				}
 				else if (normal_attack)
-					iShowBMP2(assCoX, assCoY, realattack[n_attack], 0);
+					iShowBMP2(assCoX, assCoY, SAFE(realattack, n_attack), 0);
 
 				else if (ICE_ATTACK)
-					iShowBMP2(assCoX, assCoY - 15, iceattack[ice_attack], 0);
+					iShowBMP2(assCoX, assCoY - 15, SAFE(iceattack, ice_attack), 0);
 
 				else if (standPosition)
-					iShowBMP2(assCoX, assCoY, STAND[assSTAND], 0);
+					drawHeroStand(assCoX, assCoY);
 			}
 
 
@@ -1694,27 +1814,27 @@ void iDraw()
 			//coin1
 			if (showCoin && !showTreasure)
 			{
-				iShowBMP2(cx - 100, cy + 40, coin[coinindex], 0);
+				iShowBMP2(cx - 100, cy + 40, SAFE(coin, coinindex), 0);
 			}
 
 			//coin2
 			if (showCoin2 && !showTreasure)
 			{
-				iShowBMP2(cx2 - 30, cy2 + 40, coin[coinindex], 0);
+				iShowBMP2(cx2 - 30, cy2 + 40, SAFE(coin, coinindex), 0);
 			}
 
 
 			//tiger and lion
 			if (showEnemy3)
-				iShowBMP2(enemyX5 - 100, enemyY5 + 36, soldier3[enemyIndex5], 0);
+				iShowBMP2(enemyX5 - 100, enemyY5 + 36, SAFE(soldier3, enemyIndex5), 0);
 
 			else if (showEnemy3 == false && showBoss3 == true)
 			{
-				iShowBMP2(bossX5 - 100, bossY5 + 112, boss3[bossIndex5], 0);
+				iShowBMP2(bossX5 - 100, bossY5 + 112, SAFE(boss3, bossIndex5), 0);
 			}
 			else if (showBoss3 == false && showTreasure == true)
 			{
-				iShowBMP2(treasurex, treasurey, treasure[treasureindex], 0);
+				iShowBMP2(treasurex, treasurey, SAFE(treasure, treasureindex), 0);
 				//iShowBMP2(1015, 200, "puzzle1.bmp", 0);
 				iShowBMP2(1000, 600, "menu\\next1.bmp", 0);
 				iShowBMP2(940, 600, "menu\\next2.bmp", 0);
@@ -1728,31 +1848,31 @@ void iDraw()
 
 
 			if (runforcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2, RUN[assRUN2], 0);
+				iShowBMP2(assCoX2, assCoY2, SAFE(RUN, assRUN2), 0);
 			}
 			else if (runrevcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2 + 7, RUNREV[assRunRev2], 0);
+				iShowBMP2(assCoX2, assCoY2 + 7, SAFE(RUNREV, assRunRev2), 0);
 			}
 			else if (standPosition)
 			{
-				iShowBMP2(assCoX4, assCoY4, STAND[assSTAND2], 0);
+				drawHeroStand(assCoX4, assCoY4);
 			}
 			else if (jump)
 				iShowBMP2(assCoX3, assCoY3 + assCoJump2, AJ[0], 0);
 
 			if (showEnemy3)
-				iShowBMP2(enemyX6 - 100, enemyY6 + 36, soldier3[enemyIndex6], 0);
+				iShowBMP2(enemyX6 - 100, enemyY6 + 36, SAFE(soldier3, enemyIndex6), 0);
 
 			else if (showEnemy3 == false && showBoss3 == true)
-				iShowBMP2(bossX6 - 100, bossY6 + 112, boss3[bossIndex6], 0);
+				iShowBMP2(bossX6 - 100, bossY6 + 112, SAFE(boss3, bossIndex6), 0);
 
 			//coin1
 			if (showCoin)
-				iShowBMP2(cx1 - 100, cy1 + 40, coin[coinindex1], 0);
+				iShowBMP2(cx1 - 100, cy1 + 40, SAFE(coin, coinindex1), 0);
 
 			//coin2
 			if (showCoin2)
-				iShowBMP2(cx3 - 30, cy3 + 40, coin[coinindex], 0);
+				iShowBMP2(cx3 - 30, cy3 + 40, SAFE(coin, coinindex), 0);
 
 			//thorns!!
 			if (showThorn)
@@ -1824,16 +1944,16 @@ void iDraw()
 		for (int j = 0; j < eagleNUM; j++)
 		{
 			if (eagle_[j].eagleShow)
-				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, eagle[eagle_[j].eagleIndex], 0);
+				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, SAFE(eagle, eagle_[j].eagleIndex), 0);
 		}
 
 
 		//Assassin health
-		iShowBMP2(hx, hy, health[hindex], 0);
+		iShowBMP2(hx, hy, SAFE(health, hindex), 0);
 
 		//BOSSHEALTH 3
 		if (showBoss3)
-			iShowBMP2(bhx1, bhy1, B3H[hit3], 0);
+			iShowBMP2(bhx1, bhy1, SAFE(B3H, hit3), 0);
 		if (showBoss4 == true)
 		{
 			int bo = iLoadImage("bomb\\images-removebg-preview.png");
@@ -1845,7 +1965,7 @@ void iDraw()
 
 		if (bomb == true)
 		{
-			int bl1 = iLoadImage(blust[ei]);
+			int bl1 = iLoadImage(SAFE(blust, ei));
 			iShowImage(b1x, b1y, 200, 200, bl1);
 		}
 
@@ -1906,12 +2026,11 @@ void iDraw()
 
 
 		//render
-		for (i = 0; i < 200; i++)
-			iShowBMP(position[i], 0, image4[i]);
+		drawBackground(image4);
 
 		//score
 		if (asd >= 0 && asd < 1000)
-			iShowBMP2(535, 570, ASD[asd], 0);
+			iShowBMP2(535, 570, SAFE(ASD, asd), 0);
 
 		//plus
 		if (!showTreasure)
@@ -1949,10 +2068,10 @@ void iDraw()
 				if (!standPosition)
 				{
 					if (runrevcheck)
-						iShowBMP2(assCoX, assCoY + 7, RUNREV[assRunRev], 0);
+						iShowBMP2(assCoX, assCoY + 7, SAFE(RUNREV, assRunRev), 0);
 
 					else if (runforcheck)
-						iShowBMP2(assCoX, assCoY, RUN[assRUN], 0);
+						iShowBMP2(assCoX, assCoY, SAFE(RUN, assRUN), 0);
 
 					standCounter++;
 					if (standCounter >= 12)
@@ -1964,53 +2083,53 @@ void iDraw()
 				}
 				else if (attackFIRE)
 				{
-					iShowBMP2(assCoX + 20, assCoY, FIRE[attackreal], 0);
+					iShowBMP2(assCoX + 20, assCoY, SAFE(FIRE, attackreal), 0);
 					assSTAND = 0;
 					attackcount++;
 				}
 				else if (normal_attack)
-					iShowBMP2(assCoX, assCoY, realattack[n_attack], 0);
+					iShowBMP2(assCoX, assCoY, SAFE(realattack, n_attack), 0);
 
 				else if (ICE_ATTACK)
-					iShowBMP2(assCoX, assCoY - 15, iceattack[ice_attack], 0);
+					iShowBMP2(assCoX, assCoY - 15, SAFE(iceattack, ice_attack), 0);
 
 				else if (standPosition)
-					iShowBMP2(assCoX, assCoY, STAND[assSTAND], 0);
+					drawHeroStand(assCoX, assCoY);
 			}
 
 
 			//here we'll place the snakes!!!
 			if (showSnake){
-				int sn = iLoadImage(snake[snakeIndex]);
+				int sn = iLoadImage(SAFE(snake, snakeIndex));
 				iShowImage(snakeX, snakeY, 120, 58, sn);
-				//iShowBMP2(snakeX, snakeY, snake[snakeIndex], 0);
+				//iShowBMP2(snakeX, snakeY, SAFE(snake, snakeIndex), 0);
 			}
 
 
 			//coin1
 			if (showCoin && !showTreasure)
 			{
-				iShowBMP2(cx - 100, cy + 40, coin[coinindex], 0);
+				iShowBMP2(cx - 100, cy + 40, SAFE(coin, coinindex), 0);
 			}
 
 			//coin2
 			if (showCoin2 && !showTreasure)
 			{
-				iShowBMP2(cx2 - 30, cy2 + 40, coin[coinindex], 0);
+				iShowBMP2(cx2 - 30, cy2 + 40, SAFE(coin, coinindex), 0);
 			}
 
 
 			//ugabuga and medusa
 			if (showEnemy4)
-				iShowBMP2(enemyX7 - 100, enemyY7 + 36, soldier4[enemyIndex7], 0);
+				iShowBMP2(enemyX7 - 100, enemyY7 + 36, SAFE(soldier4, enemyIndex7), 0);
 
 			else if (showEnemy4 == false && showBoss4 == true)
 			{
-				iShowBMP2(bossX7 - 100, bossY7 + 112, boss4[bossIndex7], 0);
+				iShowBMP2(bossX7 - 100, bossY7 + 112, SAFE(boss4, bossIndex7), 0);
 			}
 			else if (showBoss4 == false && showTreasure == true)
 			{
-				iShowBMP2(treasurex, treasurey, treasure[treasureindex], 0);
+				iShowBMP2(treasurex, treasurey, SAFE(treasure, treasureindex), 0);
 				//iShowBMP2(1015, 200, "puzzle1.bmp", 0);
 				iShowBMP2(1000, 600, "menu\\next1.bmp", 0);
 				iShowBMP2(940, 600, "menu\\next2.bmp", 0);
@@ -2024,35 +2143,35 @@ void iDraw()
 
 
 			if (runforcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2, RUN[assRUN2], 0);
+				iShowBMP2(assCoX2, assCoY2, SAFE(RUN, assRUN2), 0);
 			}
 			else if (runrevcheck && !jump && !standPosition){
-				iShowBMP2(assCoX2, assCoY2 + 7, RUNREV[assRunRev2], 0);
+				iShowBMP2(assCoX2, assCoY2 + 7, SAFE(RUNREV, assRunRev2), 0);
 			}
 			else if (standPosition)
 			{
-				iShowBMP2(assCoX4, assCoY4, STAND[assSTAND2], 0);
+				drawHeroStand(assCoX4, assCoY4);
 			}
 			else if (jump)
 				iShowBMP2(assCoX3, assCoY3 + assCoJump2, AJ[0], 0);
 
 			if (showEnemy4)
-				iShowBMP2(enemyX8 - 100, enemyY8 + 36, soldier4[enemyIndex8], 0);
+				iShowBMP2(enemyX8 - 100, enemyY8 + 36, SAFE(soldier4, enemyIndex8), 0);
 
 			else if (showEnemy4 == false && showBoss4 == true)
-				iShowBMP2(bossX8 - 100, bossY8 + 112, boss4[bossIndex8], 0);
+				iShowBMP2(bossX8 - 100, bossY8 + 112, SAFE(boss4, bossIndex8), 0);
 
 			//coin1
 			if (showCoin)
-				iShowBMP2(cx1 - 100, cy1 + 40, coin[coinindex1], 0);
+				iShowBMP2(cx1 - 100, cy1 + 40, SAFE(coin, coinindex1), 0);
 
 			//coin2
 			if (showCoin2)
-				iShowBMP2(cx3 - 30, cy3 + 40, coin[coinindex], 0);
+				iShowBMP2(cx3 - 30, cy3 + 40, SAFE(coin, coinindex), 0);
 
 			//snakes!!
 			if (showSnake){
-				iShowBMP2(snakeX2, snakeY2, snake[snakeIndex2], 0);
+				iShowBMP2(snakeX2, snakeY2, SAFE(snake, snakeIndex2), 0);
 			}
 
 			RENDER = false;
@@ -2118,18 +2237,18 @@ void iDraw()
 		for (int j = 0; j < eagleNUM; j++)
 		{
 			if (eagle_[j].eagleShow)
-				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, eagle[eagle_[j].eagleIndex], 0);
+				iShowBMP2(eagle_[j].eagleX, eagle_[j].eagleY + 500, SAFE(eagle, eagle_[j].eagleIndex), 0);
 		}
 
 
 		//Assassin health
-		iShowBMP2(hx, hy, health[hindex], 0);
+		iShowBMP2(hx, hy, SAFE(health, hindex), 0);
 
 		//BOSSHEALTH 4
 		if (showBoss4)
-			iShowBMP2(bhx1, bhy1, B4H[hit4], 0);
+			iShowBMP2(bhx1, bhy1, SAFE(B4H, hit4), 0);
 
-		
+
 
 
 		if (gameover)
@@ -2178,44 +2297,6 @@ void iDraw()
 
 
 
-void render()
-{
-	int i, j = 0;
-	if (RENDER)
-	{
-		//iSetTimer(80, render);
-		for (i = 0; i < 200; i++)
-		{
-			if (!standPosition && !runrevcheck && assCoX > 300)
-			{
-				position[i] -= width;
-				if (position[i] < 0)
-				{
-
-					{
-						position[i] = (slice*width) - width;
-					}
-
-				}
-			}
-
-		}
-	}
-}
-
-
-void positionfunction()
-{
-	int i, k = 0;
-	for (i = 0, j = 0; i < 200; i++)
-	{
-		position[i] = j;
-		j += width;
-
-	}
-}
-
-
 void iMouseMove(int mx, int my)
 {
 	puzzlex1 = mx - 60;
@@ -2256,7 +2337,7 @@ void iMouse(int button, int state, int mx, int my)
 					gameOn = true;
 					readfile();
 
-					//game = false;
+					game = false;
 				}
 
 
@@ -2269,6 +2350,7 @@ void iMouse(int button, int state, int mx, int my)
 			else if (mx >= 100 && mx <= 300 && my >= 480 && my <= 540)		//NEW GAME 
 			{
 				//jerin = 2;
+				resetGameState();
 				gamestate = 2;
 				gameOn = true;
 				game = false;
@@ -2470,6 +2552,7 @@ void iMouse(int button, int state, int mx, int my)
 			plusx = -1;
 			//cactusX = -1;
 			showTreasure = false;
+			treasurecheck = 0; treasureindex = 0; resetEagle(); attackFIRE = normal_attack = ICE_ATTACK = false; jump = false; AssCoJump = 0; bgScroll = 0.0;
 			asd = 0;
 		}
 
@@ -2531,30 +2614,7 @@ void iMouse(int button, int state, int mx, int my)
 			save = false;
 			pause = false;
 
-			gamesave = 1;
-
-			ofstream fp;
-			fp.open("gamesave.txt");
-
-
-			fp << j << endl << i << endl << RENDER << endl << level1 << endl << level2 << endl << showEnemy1 << endl
-				<< showEnemy2 << endl << showBoss1 << endl << showBoss2 << endl << showCoin << endl << showCoin2 << endl
-				<< showPlus << endl << showCactus << endl << assCoX << endl << assCoY << endl << cx << endl << cy << endl
-				<< cx2 << endl << cy2 << endl << plusx << endl << plusy << endl << cactusX << endl << cactusY << endl <<
-				AssCoJump << endl << enemyX1 << endl << enemyY1 << endl << enemyX3 << endl << enemyY3 << endl << bossX1 <<
-				endl << bossY1 << endl << bossX3 << endl << bossY3 << endl << assRunRev << endl << assRUN << endl << standCounter
-				<< endl << n_attack << endl << coinindex << endl << enemyIndex1 << endl << enemyIndex3 << endl << bossIndex1
-				<< endl << bossIndex3 << endl << hit1 << endl << hit2 << endl << asd << endl << hindex << endl << standPosition
-				<< endl << runforcheck << endl << runrevcheck << endl << face << endl << standPositionleft << endl << left_index
-				<< endl << P << endl << gamesave << endl << enemyX5 << endl << enemyY5 << endl << enemyX7 << endl << enemyY7
-				<< endl << bossX5 << endl << bossY5 << endl << bossX7 << endl << bossY7 << endl << showEnemy3 << endl << showEnemy4
-				<< endl << showBoss3 << endl << showBoss4 << endl << showSnake << endl << showThorn << endl << snakeX << endl <<
-				snakeY << endl << thornX << endl << thornY << endl << level3 << endl << level4 << endl << puzzlelevel1 << endl
-				<< puzzlelevel2 << endl << puzzlelevel3 << endl << puzzlelevel4 << endl;
-
-
-
-			fp.close();
+			saveGame();
 
 
 
@@ -2567,19 +2627,7 @@ void iMouse(int button, int state, int mx, int my)
 			pause = false;
 			save = false;
 
-			ofstream fp3;
-			fp3.open("gamesave.txt");
-
-			fp3 << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 1 << endl << 0 << endl <<
-				0 << endl << 0 << endl << 1 << endl << 1 << endl << 1 << endl << 0 << endl << 80 << endl <<
-				99 << endl << 500 << endl << 120 << endl << 510 << endl << 260 << endl << 0 << endl << 0 <<
-				endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 <<
-				endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 <<
-				endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 <<
-				endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 << endl << 0 <<
-				endl << 0 << endl << 0 << endl << 1 << endl;
-
-			fp3.close();
+			// "No": leave any existing save untouched
 		}
 
 
@@ -2653,434 +2701,160 @@ void iPassiveMouseMove(int mx, int my)
 }
 
 
-void iKeyboard(unsigned char key)
+static void togglePause()
 {
-	if (key == 's')
+	if (!pause)
 	{
-		gamestart = false;
-		game = true;
-	}
-	if (key == 'w')
-	{
-		y += 10;   //do something with 'q'
-	}
-	else if (key == 'a')
-	{
-		x -= 10;
-	}
-	else if (key == 's')
-	{
-		y -= 10;
-	}
-	else if (key == 'd')
-	{
-		x += 10;
-	}
-	else if (key == 'r')
-	{
-		r = 255;
-		g = 0;
-		b = 0;
-	}
-	else if (key == 'g')
-	{
-		r = 0;
-		g = 255;
-		b = 0;
-	}
-	else if (key == 'b')
-	{
-		r = 0;
-		g = 0;
-		b = 255;
-	}
-
-	if (key == ' ')
-	{
-
-		if (!jump)
+		if (!gameplayActive()) return;
+		pause = true;
+		P = 0;
+		if (jump)
 		{
-			jump = true;
-			jumpUp = true;
-			standPosition = false;
-			if (soundon)
-				PlaySound("Sound\\jumps-65494 (mp3cut.net).wav", NULL, SND_ASYNC);
-			//PlaySound("music\\r.wav", NULL, SND_LOOP | SND_ASYNC);
+			assCoX3 = assCoX;
+			assCoY3 = assCoY;
 		}
 
+		assCoX2 = assCoX;
+		assCoY2 = assCoY;
+		assRUN2 = assRUN;
+		assRunRev2 = assRunRev;
+		//assCoJump2 = AssCoJump;
+		if (showEnemy1){
+			enemyX2 = enemyX1;
+			enemyY2 = enemyY1;
+			enemyIndex2 = enemyIndex1;
+		}
+		else if (showBoss1)
+		{
+			bossX2 = bossX1;
+			bossY2 = bossY1;
+			bossindex2 = bossIndex1;
+		}
+		if (showEnemy2)
+		{
+			enemyX4 = enemyX3;
+			enemyY4 = enemyY3;
+			enemyIndex4 = enemyIndex3;
+		}
+		else if (showBoss2)
+		{
+			bossX4 = bossX3;
+			bossY4 = bossY3;
+			bossIndex4 = bossIndex3;
+		}
+		if (showEnemy3)
+		{
+			enemyX6 = enemyX5;
+			enemyY6 = enemyY5;
+			enemyIndex6 = enemyIndex5;
+		}
+		else if (showBoss3)
+		{
+			bossX6 = bossX5;
+			bossY6 = bossY5;
+			bossIndex6 = bossIndex5;
+		}
+		if (showEnemy4)
+		{
+			enemyX8 = enemyX7;
+			enemyY8 = enemyY7;
+			enemyIndex8 = enemyIndex7;
+		}
+		else if (showBoss4)
+		{
+			bossX8 = bossX7;
+			bossY8 = bossY7;
+			bossIndex8 = bossIndex7;
+		}
+
+		if (showCoin){
+			cx1 = cx;
+			cy1 = cy;
+			coinindex1 = coinindex;
+		}
+		if (showCoin2)
+		{
+			cx3 = cx2;
+			cy3 = cy2;
+			coinindex1 = coinindex;
+		}
+		if (showCactus)
+		{
+			cactusX2 = cactusX;
+			cactusY2 = cactusY;
+		}
+		if (showThorn)
+		{
+			thornX2 = thornX;
+			thornY2 = thornY;
+		}
+		if (showSnake)
+		{
+			snakeX2 = snakeX;
+			snakeY2 = snakeY;
+			snakeIndex2 = snakeIndex;
+		}
+
+		showCoin = true;
+		if (standPosition)
+		{
+			assSTAND2 = assSTAND;
+			assCoX4 = assCoX;
+			assCoY4 = assCoY;
+		}
 	}
-	else if (key == 't')
+	else
 	{
-		//attackNIGGA = true;
-
-		//runrevcheck = false;
-		if (!gameover){
-			if (!level1){
-				if (!attackFIRE)
-				{
-					//attackNIGGA
-					attackFIRE = true;
-					if (soundon)
-						PlaySound("Sound\\mixkit-sword-slash-swoosh-1476 (mp3cut.net).wav", NULL, SND_ASYNC);
-					//jumpUp = false;
-				}
-			}
-		}
-
+		pause = false;
+		RENDER = true;
+		P = 1;
+		save = false;
+		pausebar = true;
 	}
-	else if (key == 'n')
-	{
-
-
-		n++;
-
-
-		if (!gameover){
-			if (!normal_attack)
-			{
-
-				normal_attack = true;
-				if (soundon)
-					PlaySound("Sound\\mixkit-sword-slash-swoosh-1476 (mp3cut.net).wav", NULL, SND_ASYNC);
-			}
-		}
-	}
-	else if (key == 'i')
-	{
-		if (!gameover){
-			if (!level1){
-				if (!ICE_ATTACK)
-				{
-
-					runrevcheck = false;
-					runforcheck = false;
-
-					ICE_ATTACK = true;
-					if (soundon)
-						PlaySound("Sound\\mixkit-sword-slash-swoosh-1476 (mp3cut.net).wav", NULL, SND_ASYNC);
-				}
-			}
-		}
-	}
-	//place your codes for other keys here
-
-
 }
 
+static void tryJump()
+{
+	if (!gameplayActive() || pause || jump) return;
+	jump = true; jumpUp = true; jumpTime = 0.0;
+	standPosition = false; standCounter = 0;
+	runforcheck = (face == 0); runrevcheck = (face == 1);
+	playSfx("Sound\\jumps-65494 (mp3cut.net).wav");
+}
 
-/*
-function iKeyboard() is called whenever the user hits a key in keyboard.
-key- holds the ASCII value of the key pressed.
-*/
+static void tryAttack(int kind)   // 0 = fire, 1 = normal, 2 = ice
+{
+	if (!gameplayActive() || pause || anyAttackActive()) return;
+	attackSpent = false;
+	if (kind == 0)      { if (level1) return; attackFIRE = true; attackreal = 0; }
+	else if (kind == 1) { normal_attack = true; n_attack = 0; }
+	else                { if (level1) return; ICE_ATTACK = true; ice_attack = 0; }
+	playSfx("Sound\\mixkit-sword-slash-swoosh-1476 (mp3cut.net).wav");
+}
 
+void iKeyboard(unsigned char key)
+{
+	if (gamestart)
+	{
+		if (key == 's' || key == 'S') { gamestart = false; game = true; }
+		return;
+	}
 
-/*
-function iSpecialKeyboard() is called whenver user hits special keys like-
-function keys, home, end, pg up, pg down, arraows etc. you have to use
-appropriate constants to detect them. A list is:
-GLUT_KEY_F1, GLUT_KEY_F2, GLUT_KEY_F3, GLUT_KEY_F4, GLUT_KEY_F5, GLUT_KEY_F6,
-GLUT_KEY_F7, GLUT_KEY_F8, GLUT_KEY_F9, GLUT_KEY_F10, GLUT_KEY_F11, GLUT_KEY_F12,
-GLUT_KEY_LEFT, GLUT_KEY_UP, GLUT_KEY_RIGHT, GLUT_KEY_DOWN, GLUT_KEY_PAGE UP,
-GLUT_KEY_PAGE DOWN, GLUT_KEY_HOME, GLUT_KEY_END, GLUT_KEY_INSERT
-*/
+	switch (key)
+	{
+	case ' ': tryJump(); break;
+	case 't': case 'T': tryAttack(0); break;
+	case 'n': case 'N': if (gameplayActive() && !pause) { n++; nLastPress = getTimeSec(); } tryAttack(1); break;
+	case 'i': case 'I': tryAttack(2); break;
+	case 'p': case 'P': togglePause(); break;
+	}
+}
+
+// Left/right are read in playerTick() from the real key state; only one-shot keys are handled here.
 void iSpecialKeyboard(unsigned char key)
 {
-
-	//jump = true;
-	if (key == GLUT_KEY_UP)
-	{
-		y += 10;
-		if (musicOn)
-		{
-			musicOn = false;
-			PlaySound(0, 0, 0);
-		}
-		else
-		{
-			//musicOn = true;
-			//PlaySound("music\\arpeggiator-end-credits-wav-14644", NULL, SND_LOOP | SND_ASYNC);
-		}
-	}
-	else if ((key == GLUT_KEY_DOWN))
-	{
-		//BCIndex = 1;
-		iShowBMP2(assCoX, assCoY, realattack[attackreal], 0);
-	}
-	if ((key == GLUT_KEY_LEFT))
-	{
-		if (!pause){
-			face = 1;
-			//runrevcheck = true;
-			assCoX -= 10;
-			assCoX -= 10;
-
-
-
-			if ((assCoX > cx && assCoX < cx + 20) && (assCoY < 175) && (assCoY + AssCoJump < 175))
-			{
-				showCoin = false;
-				asd++;
-
-			}
-
-			assRunRev++; //assRUN--;
-
-
-			if (assRunRev >= 8)   //if (assRUN < 0)
-				assRunRev = 0;    //assRUN = 8;
-
-			if (assCoX <= 0)
-			{
-				assCoX += 10;
-				assCoX += 10;
-			}
-
-
-			runforcheck = false;
-			runrevcheck = true;
-			standPosition = false;
-
-		}
-	}
-	if ((key == GLUT_KEY_RIGHT))
-	{
-		if (!pause){
-			face = 0;
-			assCoX += 10;
-			assCoX += 10;
-			/*if (runforcheck){
-			PlaySound("running-1-6846 (mp3cut.net).wav", NULL, SND_ASYNC);
-			}*/
-			if (assCoX >= 300)
-			{
-				cx -= 10;
-				cx2 -= 10;
-				enemyX1 -= 10;
-				bossX1 -= 10;
-				plusx -= 10;
-				enemyX3 -= 10;
-				enemyX5 -= 12;
-				enemyX7 -= 12;
-				bossX3 -= 10;
-				bossX5 -= 12;
-				if (showBoss2 || showEnemy2){
-					cactusX -= 9;
-				}
-				if (showBoss3 || showEnemy3)
-				{
-					thornX -= 9;
-				}
-
-				snakeX -= 10;
-
-			}
-
-			tc++;
-			if (tc >= 150)
-			{
-				showCoin = true;
-
-				cx = 1000;
-				tc = 0;
-			}
-
-			tc2++;
-			if (tc2 >= 200)
-			{
-				showCoin2 = true;
-				cx2 = 1000;
-				tc2 = 0;
-			}
-
-			tp++;
-			//if (tp >= 100)
-			//{
-			//showPlus = true;
-			//plusx = 1000;
-			//tp = 0;
-			//}
-
-			if (!showTreasure){
-				if (level1){
-					if (assCoX > 350)
-					{
-						assCoX -= 21;
-					}
-				}
-				else if (level2)
-				{
-					if (assCoX > 350)
-					{
-						assCoX -= 21;
-					}
-				}
-				else if (level3)
-				{
-					if (assCoX > 350)
-					{
-						assCoX -= 21;
-					}
-
-				}
-				else if (level4)
-				{
-					if (assCoX > 350)
-					{
-						assCoX -= 21;
-						if (showBoss4)
-						{
-							assCoX += 5;
-						}
-					}
-
-
-				}
-			}
-
-
-			//cx -= 10;
-			//shapeX += 25;
-			/*if (!shape_run_extend_dx)
-			{
-			shape_run_extend_dx = true;
-			}*/
-
-			//shapedX += 10;
-
-
-			assRUN++;
-			if (assRUN >= 8)
-				assRUN = 0;
-			if (assCoX >= (width * 200) - 80)
-			{
-				assCoX -= 10.5;
-				assCoX -= 10.5;
-			}
-
-			runrevcheck = false;
-			runforcheck = true;
-
-			standPosition = false;
-		}
-	}
-	if ((key == GLUT_KEY_HOME))
-	{
-		r = 255;
-		g = 0;
-		b = 0;
-	}
-	if ((key == GLUT_KEY_F1))
-	{
-		//p++;
-		if (pause == false)
-		{
-			pause = true;
-			P = 0;
-			if (jump)
-			{
-				assCoX3 = assCoX;
-				assCoY3 = assCoY;
-			}
-
-			assCoX2 = assCoX;
-			assCoY2 = assCoY;
-			assRUN2 = assRUN;
-			assRunRev2 = assRunRev;
-			//assCoJump2 = AssCoJump;
-			if (showEnemy1){
-				enemyX2 = enemyX1;
-				enemyY2 = enemyY1;
-				enemyIndex2 = enemyIndex1;
-			}
-			else if (showBoss1)
-			{
-				bossX2 = bossX1;
-				bossY2 = bossY1;
-				bossindex2 = bossIndex1;
-			}
-			if (showEnemy2)
-			{
-				enemyX4 = enemyX3;
-				enemyY4 = enemyY3;
-				enemyIndex4 = enemyIndex3;
-			}
-			else if (showBoss2)
-			{
-				bossX4 = bossX3;
-				bossY4 = bossY3;
-				bossIndex4 = bossIndex3;
-			}
-			if (showEnemy3)
-			{
-				enemyX6 = enemyX5;
-				enemyY6 = enemyY5;
-				enemyIndex6 = enemyIndex5;
-			}
-			else if (showBoss3)
-			{
-				bossX6 = bossX5;
-				bossY6 = bossY5;
-				bossIndex6 = bossIndex5;
-			}
-			if (showEnemy4)
-			{
-				enemyX8 = enemyX7;
-				enemyY8 = enemyY7;
-				enemyIndex8 = enemyIndex7;
-			}
-			else if (showBoss4)
-			{
-				bossX8 = bossX7;
-				bossY8 = bossY7;
-				bossIndex8 = bossIndex7;
-			}
-
-			if (showCoin){
-				cx1 = cx;
-				cy1 = cy;
-				coinindex1 = coinindex;
-			}
-			if (showCoin2)
-			{
-				cx3 = cx2;
-				cy3 = cy2;
-				coinindex1 = coinindex;
-			}
-			if (showCactus)
-			{
-				cactusX2 = cactusX;
-				cactusY2 = cactusY;
-			}
-			if (showThorn)
-			{
-				thornX2 = thornX;
-				thornY2 = thornY;
-			}
-			if (showSnake)
-			{
-				snakeX2 = snakeX;
-				snakeY2 = snakeY;
-				snakeIndex2 = snakeIndex;
-			}
-
-			showCoin = true;
-			if (standPosition)
-			{
-				assSTAND2 = assSTAND;
-				assCoX4 = assCoX;
-				assCoY4 = assCoY;
-			}
-		}
-		else if (pause)
-		{
-			pause = false;
-			RENDER = true;
-			P = 1;
-			//p = 0;
-		}
-	}
-
-	//place your codes for other keys here
+	if (key == GLUT_KEY_F1) togglePause();
+	else if (key == GLUT_KEY_UP) tryJump();
 }
 
 /*void steel()
@@ -3092,117 +2866,9 @@ assSTAND = 0;
 
 }*/
 
-void change()
-{
-	if (jump)
-	{
-		//attackNIGGA = false;
-		if (jumpUp)
-		{
-
-			//attackNIGGA = false;
-			AssCoJump = AssCoJump + (ACJ*P);
-			assCoJump2 = AssCoJump;
-			//shapeY += 5;
-			if (AssCoJump >= jumpLimit)
-			{
-				jumpUp = false;
-
-			}
-			//attackNIGGA = false;
-		}
-		else
-		{
-			//attackNIGGA = false;
-			AssCoJump = AssCoJump - (ACJ*P);
-			assCoJump2 = AssCoJump;
-			//shapeY -= 5;
-			if (AssCoJump < 0)
-			{
-				jump = false;
-				AssCoJump = 0;
-				assCoJump2 = AssCoJump;
-			}
-		}
-	}
-	if (face == 0)
-	{
-		assSTAND++;
-
-		if (assSTAND >= 4)
-			assSTAND = 0;
-	}
-	else if (face == 1)
-	{
-		left_index++;
-		if (left_index >= 4)
-			left_index = 0;
-	}
-
-
-
-}
-
-void heroAttack()
-{
-	//jump = true;
-
-
-	if (attackFIRE)
-	{
-		attackreal++;
-		if (attackreal >= 5)
-		{
-			attackFIRE = false;
-			attackreal = 0;
-			//jump = true;
-		}
-
-		//standPosition = false;
-		runforcheck = true; //false;
-		runrevcheck = false; //false;
-		//jump = true;
-		//attackreal = false;
-	}
-	else if (normal_attack)
-	{
-		n_attack++;
-		if (n_attack >= 3)
-		{
-			normal_attack = false;
-			n_attack = 0;
-		}
-		runforcheck = true;
-		runrevcheck = false;
-	}
-	else if (ICE_ATTACK)
-	{
-
-		ice_attack++;
-		if (ice_attack >= 4)
-		{
-			ICE_ATTACK = false;
-			ice_attack = 0;
-		}
-		runforcheck = true;
-		runrevcheck = false;
-
-	}
-	if (showTreasure){
-		if (treasurecheck == 0){
-			treasureindex++;
-			if (treasureindex >= 6)
-			{
-				treasureindex = 6;
-				treasurecheck++;
-			}
-		}
-	}
-
-}
-
 void coinMove1()
 {
+	clampPlayerStats();
 	if (!pause){
 		if (showCoin){
 			coinindex++;
@@ -3221,10 +2887,10 @@ void coinMove1()
 			}
 			if ((assCoX > cx - 150 && assCoX < cx + 150) && (assCoY < 175) && (assCoY + AssCoJump < 175))
 			{
-				cx = false;
+				cx = -1000;
 				if (!showTreasure){
 					if (soundon)
-						PlaySound("Sound\\coin-2-47744.wav", NULL, SND_ASYNC);
+						playSfx("Sound\\coin-2-47744.wav");
 				}
 				dang = 1;
 
@@ -3259,10 +2925,10 @@ void coinMove1()
 
 			if ((assCoX > cx2 - 150 && assCoX < cx2 + 150) && (assCoY + AssCoJump >= 190))// (assCoY < 175) && (assCoY + AssCoJump < 175))
 			{
-				cx2 = false;
+				cx2 = -1000;
 				if (!showTreasure){
 					if (soundon)
-						PlaySound("Sound\\coin-2-47744.wav", NULL, SND_ASYNC);
+						playSfx("Sound\\coin-2-47744.wav");
 				}
 				dang = 1;
 
@@ -3293,8 +2959,8 @@ void coinMove1()
 			//if ((assCoX+100<=plusx && assCoX+20>plusx) && (assCoY+AssCoJump >= 200)) //&& (assCoY + AssCoJump >= 100))
 			if ((assCoX>plusx - 100 && assCoX<plusx + 100) && (assCoY + AssCoJump >= 230)) //&& (assCoY + AssCoJump >= 100))
 			{
-				plusx = false;
-				//PlaySound("coin-2-47744.wav", NULL, SND_ASYNC);
+				plusx = -1000;
+				//playSfx("coin-2-47744.wav");
 				//cross++;
 				if (!showTreasure){
 					if (hindex != 0)
@@ -3322,13 +2988,14 @@ void coinMove1()
 					}
 				}
 
-				if ((assCoX > cactusX - 12 && assCoX < cactusX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130))
+				if ((assCoX > cactusX - 12 && assCoX < cactusX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130) && hurtTimer <= 0.0)
 				{
-					hindex++;
+					hurtTimer = HURT_COOLDOWN;
+						hindex++;
 					if (hindex >= 6)
 					{
 						if (soundon)
-							PlaySound("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						gameover = true;
 						RENDER = false;
 						hindex = 0;
@@ -3351,9 +3018,10 @@ void coinMove1()
 					//}
 				}
 
-				if ((assCoX > thornX - 12 && assCoX < thornX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130))
+				if ((assCoX > thornX - 12 && assCoX < thornX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130) && hurtTimer <= 0.0)
 				{
-					hindex++;
+					hurtTimer = HURT_COOLDOWN;
+						hindex++;
 					if (hindex >= 6)
 					{
 						gameover = true;
@@ -3366,7 +3034,6 @@ void coinMove1()
 
 		if (level4){
 			if (showSnake){
-				snakeX -= 6;
 				/*if (snakeX <= 0)
 				{
 				snakeX += 6;
@@ -3393,9 +3060,10 @@ void coinMove1()
 				}
 			}
 
-			if ((assCoX > snakeX - 12 && assCoX < snakeX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130))
+			if ((assCoX > snakeX - 12 && assCoX < snakeX + 11) && (assCoY < 130) && (assCoY + AssCoJump < 130) && hurtTimer <= 0.0)
 			{
-				hindex++;
+				hurtTimer = HURT_COOLDOWN;
+						hindex++;
 				if (hindex >= 6)
 				{
 					gameover = true;
@@ -3415,14 +3083,20 @@ void coinMove1()
 
 //int eX;
 
-int bosscount;
 void enemyMove1()
 {
+	clampPlayerStats();
+	for (int k = 0; k < 8; k++) walkBlocked[k] = false;   // recomputed below each tick
+	// each swing is evaluated by exactly one enemy tick (swing lasts several ticks now)
+	bool atkFire   = attackFIRE   && !attackSpent;
+	bool atkIce    = ICE_ATTACK   && !attackSpent;
+	bool atkNormal = normal_attack && !attackSpent;
+	if (atkFire || atkIce || atkNormal) attackSpent = true;
+
 	if (gameOn){
 		if (!pause){
 			if (showEnemy1 || show_enemy1 == 1)
 			{
-				enemyX1 -= 6;
 				if (enemyX1 <= 0)
 				{
 					enemyX1 += 6;
@@ -3441,7 +3115,7 @@ void enemyMove1()
 					if (hit >= 7 && hindex >= 6)
 					{
 						if (soundon)
-							PlaySound("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -3467,7 +3141,7 @@ void enemyMove1()
 						enemyIndex1 = 10;
 						if (!gameover){
 							if (soundon)
-								PlaySound("Sound\\Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+								playSfx("Sound\\Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -3480,8 +3154,8 @@ void enemyMove1()
 						//enemyX1 += 6;
 						if (enemyX1 <= assCoX + 150)
 						{
-							enemyX1 += 6;
-							if (attackFIRE == true)
+							walkBlocked[0] = true;
+							if (atkFire)
 							{
 								hindex++;
 								enemyX1 = false;
@@ -3496,7 +3170,7 @@ void enemyMove1()
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								hindex++;
 								enemyX1 = false;
@@ -3510,7 +3184,7 @@ void enemyMove1()
 									enemycount = 0;
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								if (n >= 2)
 								{
@@ -3537,7 +3211,6 @@ void enemyMove1()
 
 			else if (showEnemy2)
 			{
-				enemyX3 -= 6;
 				if (enemyX3 <= 0)
 				{
 					enemyX3 += 6;
@@ -3556,7 +3229,7 @@ void enemyMove1()
 					if (hit >= 7 && hindex >= 6)   //assassin health
 					{
 						if (soundon)
-							PlaySound("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -3582,7 +3255,7 @@ void enemyMove1()
 						enemyIndex3 = 10;
 						if (!gameover){
 							if (soundon)
-								PlaySound("Sound\\Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+								playSfx("Sound\\Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -3595,8 +3268,8 @@ void enemyMove1()
 						//enemyX1 += 6;
 						if (enemyX3 <= assCoX + 150)
 						{
-							enemyX3 += 6;
-							if (attackFIRE == true)
+							walkBlocked[1] = true;
+							if (atkFire)
 							{
 								hindex++;
 								enemyX3 = false;
@@ -3609,7 +3282,7 @@ void enemyMove1()
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//hindex++;
 								enemyX3 = false;
@@ -3621,7 +3294,7 @@ void enemyMove1()
 									enemycount2 = 0;
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								//hindex++;
 								if (n >= 2)
@@ -3644,7 +3317,6 @@ void enemyMove1()
 
 			else if (showEnemy3)
 			{
-				enemyX5 -= 6;
 				if (enemyX5 <= 0)
 				{
 					enemyX5 += 6;
@@ -3663,7 +3335,7 @@ void enemyMove1()
 					if (hit >= 7 && hindex >= 6)   //assassin health
 					{
 
-						PlaySound("Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+						playSfx("Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -3688,7 +3360,7 @@ void enemyMove1()
 					{
 						enemyIndex5 = 13;
 						if (!gameover){
-							PlaySound("Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+							playSfx("Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -3701,8 +3373,8 @@ void enemyMove1()
 						//enemyX1 += 6;
 						if (enemyX5 <= assCoX + 150)
 						{
-							enemyX5 += 6;
-							if (attackFIRE == true)
+							walkBlocked[2] = true;
+							if (atkFire)
 							{
 								//hindex++;
 								enemyX5 = false;
@@ -3715,7 +3387,7 @@ void enemyMove1()
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//hindex++;
 								enemyX5 = false;
@@ -3727,7 +3399,7 @@ void enemyMove1()
 									enemycount3 = 0;
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								//hindex++;
 								if (n >= 2)
@@ -3750,7 +3422,6 @@ void enemyMove1()
 
 			else if (showEnemy4)
 			{
-				enemyX7 -= 6;
 				if (enemyX7 <= 0)
 				{
 					//enemyX7 += 6;
@@ -3761,14 +3432,14 @@ void enemyMove1()
 				}
 
 				enemyIndex7++;
-				if (enemyIndex7 == 19)
+				if (enemyIndex7 == 12)
 				{
 					hit++;
 					hindex++;
 					if (hit >= 7 && hindex >= 6)   //assassin health
 					{
 
-						PlaySound("Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+						playSfx("Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -3782,18 +3453,18 @@ void enemyMove1()
 				}
 				if (enemyX7 > assCoX + 150 || enemyX7 < assCoX - 50)
 				{
-					if (enemyIndex7 >= 14)
+					if (enemyIndex7 >= 8)
 					{
 						enemyIndex7 = 0;
 					}
 				}
 				else if (enemyX7 <= assCoX + 150 || enemyX7>assCoX - 150)
 				{
-					if (enemyIndex7 >= 22)
+					if (enemyIndex7 >= 16)
 					{
-						enemyIndex7 = 15;
+						enemyIndex7 = 8;
 						if (!gameover){
-							PlaySound("Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+							playSfx("Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -3806,8 +3477,8 @@ void enemyMove1()
 						//enemyX1 += 6;
 						if (enemyX7 <= assCoX + 150)
 						{
-							enemyX7 += 6;
-							if (attackFIRE)
+							walkBlocked[3] = true;
+							if (atkFire)
 							{
 								//hindex++;
 								enemyX7 = false;
@@ -3820,7 +3491,7 @@ void enemyMove1()
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//hindex++;
 								enemyX7 = false;
@@ -3832,7 +3503,7 @@ void enemyMove1()
 									enemycount4 = 0;
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								//hindex++;
 								if (n >= 2)
@@ -3856,7 +3527,6 @@ void enemyMove1()
 
 			else if (showBoss1 || show_boss1 == 1)
 			{
-				bossX1 -= 6;
 				if (bossX1 <= 0)
 				{
 					bossX1 += 6;
@@ -3876,7 +3546,7 @@ void enemyMove1()
 					if (hit >= 7 && hindex >= 6)
 					{
 						if (soundon)
-							PlaySound("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -3903,7 +3573,7 @@ void enemyMove1()
 						bossIndex1 = 8;
 						if (!gameover){
 							if (soundon)
-								PlaySound("Sound\\Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+								playSfx("Sound\\Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -3915,14 +3585,14 @@ void enemyMove1()
 					{
 						if (bossX1 <= assCoX + 140)
 						{
-							bossX1 += 6;
-							if (attackFIRE == true)
+							walkBlocked[4] = true;
+							if (atkFire)
 							{
 								//bossX1 = false;
 								//hit1++;
 								bosshealth1index++;
 								bosscount++;
-								if (bosscount >= 1 && hit1 == 3)
+								if (bosscount >= 1 && hit1 >= 3)
 								{
 									//showEnemy1 = false;
 									//treasurecheck++;
@@ -3938,19 +3608,19 @@ void enemyMove1()
 									show_coin2 = 0;
 									bosscount = 0;
 									if (soundon)
-										PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+										playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 
 									hit1 = 0;
 
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//bossX1 = false;
 								hit1++;
 								bosscount++;
-								if (bosscount >= 1 && hit1 == 3)
+								if (bosscount >= 1 && hit1 >= 3)
 								{
 									//showboss1 = false;
 									//treasurecheck++;
@@ -3967,10 +3637,10 @@ void enemyMove1()
 									show_coin2 = 0;
 									hit1 = 0;
 									if (soundon)
-										PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+										playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								if (n >= 2)
 								{
@@ -3978,7 +3648,7 @@ void enemyMove1()
 									//hit1++;
 									hit1++;
 									bosscount++;
-									if (bosscount >= 1 && hit1 == 3)
+									if (bosscount >= 1 && hit1 >= 3)
 									{
 
 										bosscount = 0;
@@ -3995,7 +3665,7 @@ void enemyMove1()
 										hit1 = 0;
 
 										if (soundon)
-											PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+											playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 										//showBoss1 = true;
 									}
 									n = 0;
@@ -4009,7 +3679,6 @@ void enemyMove1()
 
 			else if (showBoss2)
 			{
-				bossX3 -= 6;
 				if (bossX3 <= 0)
 				{
 					bossX3 += 6;
@@ -4029,7 +3698,7 @@ void enemyMove1()
 					if (hit >= 7 && hindex >= 6)
 					{
 						if (soundon)
-							PlaySound("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Sound\\Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -4055,7 +3724,7 @@ void enemyMove1()
 						bossIndex3 = 8;
 						if (!gameover){
 							if (soundon)
-								PlaySound("Sound\\Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+								playSfx("Sound\\Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -4067,13 +3736,13 @@ void enemyMove1()
 					{
 						if (bossX3 <= assCoX + 140)
 						{
-							bossX3 += 6;
-							if (attackFIRE == true)
+							walkBlocked[5] = true;
+							if (atkFire)
 							{
 								//bossX1 = false;
 								hit2++;
 								bosscount2++;
-								if (bosscount2 >= 1 && hit2 == 8)
+								if (bosscount2 >= 1 && hit2 >= 8)
 								{
 									//showEnemy1 = false;
 									//treasurecheck++;
@@ -4085,18 +3754,18 @@ void enemyMove1()
 									showCoin2 = false;
 									bosscount2 = 0;
 									if (soundon)
-										PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+										playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 
 									hit2 = 0;
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//bossX1 = false;
 								hit2++;
 								bosscount2++;
-								if (bosscount2 >= 1 && hit2 == 8)
+								if (bosscount2 >= 1 && hit2 >= 8)
 								{
 									//showboss1 = false;
 									//treasurecheck++;
@@ -4109,17 +3778,17 @@ void enemyMove1()
 									showCoin2 = false;
 									hit2 = 0;
 									if (soundon)
-										PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+										playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								if (n >= 2)
 								{
 									//bossX1 = false;
 									hit2++;
-									bosscount++;
-									if (bosscount >= 1 && hit2 == 8)
+									bosscount2++;
+									if (bosscount2 >= 1 && hit2 >= 8)
 									{
 										//treasurecheck++;
 										bosscount2 = 0;
@@ -4131,7 +3800,7 @@ void enemyMove1()
 										showCoin2 = false;
 										hit2 = 0;
 										if (soundon)
-											PlaySound("Sound\\success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+											playSfx("Sound\\success-fanfare-trumpets-6185.wav");
 										//showBoss1 = true;
 									}
 									n = 0;
@@ -4143,7 +3812,6 @@ void enemyMove1()
 			}
 			else if (showBoss3)
 			{
-				bossX5 -= 6;
 				if (bossX5 <= 0)
 				{
 					bossX5 += 6;
@@ -4159,7 +3827,7 @@ void enemyMove1()
 					hindex += 2;
 					if (hit >= 7 && hindex >= 6)
 					{
-						PlaySound("Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+						playSfx("Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 						standPosition = false;
 						runrevcheck = false;
 						runforcheck = false;
@@ -4184,7 +3852,7 @@ void enemyMove1()
 					{
 						bossIndex5 = 7;
 						if (!gameover){
-							PlaySound("Sword Draw Sound Effect.wav", NULL, SND_ASYNC);
+							playSfx("Sword Draw Sound Effect.wav");
 						}
 					}
 				}
@@ -4196,13 +3864,13 @@ void enemyMove1()
 					{
 						if (bossX5 <= assCoX + 140)
 						{
-							bossX5 += 6;
-							if (attackFIRE == true)
+							walkBlocked[6] = true;
+							if (atkFire)
 							{
 								//bossX1 = false;
 								hit3++;
 								bosscount3++;
-								if (bosscount3 >= 1 && hit3 == 12)
+								if (bosscount3 >= 1 && hit3 >= 12)
 								{
 									//showEnemy1 = false;
 									//treasurecheck++;
@@ -4213,18 +3881,18 @@ void enemyMove1()
 									showCoin = false;
 									showCoin2 = false;
 									bosscount3 = 0;
-									PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+									playSfx("success-fanfare-trumpets-6185.wav");
 
 									hit3 = 0;
 								}
 
 							}
-							else if (ICE_ATTACK)
+							else if (atkIce)
 							{
 								//bossX1 = false;
 								hit3++;
 								bosscount3++;
-								if (bosscount3 >= 1 && hit3 == 12)
+								if (bosscount3 >= 1 && hit3 >= 12)
 								{
 									//showboss1 = false;
 									//treasurecheck++;
@@ -4236,17 +3904,17 @@ void enemyMove1()
 									showCoin = false;
 									showCoin2 = false;
 									hit3 = 0;
-									PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+									playSfx("success-fanfare-trumpets-6185.wav");
 								}
 							}
-							else if (normal_attack)
+							else if (atkNormal)
 							{
 								if (n >= 2)
 								{
 									//bossX1 = false;
 									hit3++;
 									bosscount3++;
-									if (bosscount3 >= 1 && hit3 == 12)
+									if (bosscount3 >= 1 && hit3 >= 12)
 									{
 										//treasurecheck++;
 										bosscount3 = 0;
@@ -4257,7 +3925,7 @@ void enemyMove1()
 										showCoin = false;
 										showCoin2 = false;
 										hit3 = 0;
-										PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+										playSfx("success-fanfare-trumpets-6185.wav");
 										//showBoss1 = true;
 									}
 									n = 0;
@@ -4271,7 +3939,6 @@ void enemyMove1()
 			//medusa won't walk
 			else if (showBoss4)
 			{
-				bossX7 -= 6;
 				if (bossX7 <= 0)
 				{
 					//bossX7 += 6;
@@ -4282,29 +3949,9 @@ void enemyMove1()
 
 				////////////////why 12?
 				bossIndex7++;
-				if (bossIndex7 == 15)
-				{
-					//hit += 2;
-					hindex += 2;
-					if (hindex >= 6)
-					{
-						PlaySound("Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
-						standPosition = false;
-						runrevcheck = false;
-						runforcheck = false;
-						RENDER = false;
-						hit = 0;
-						hindex = 0;
-						gameover = true;
-
-					}
-
-				}
 
 				if (bossX7 >= 800)// || bossX7 < assCoX - 50)
 				{
-					bossIndex7++;
-
 					if (bossIndex7 >= 8)
 					{
 						bossIndex7 = 0;
@@ -4312,11 +3959,7 @@ void enemyMove1()
 				}
 				else if (bossX7 < 800)
 				{
-					bossX7 += 6;
-					//if (assCoX > bossX7 - 30 && assCoX < bossX7 + 30)
-					//{
-					bossIndex7++;
-
+					walkBlocked[7] = true;   // she stops at x=800
 					if (bossIndex7 >= 20)
 					{
 						bossIndex7 = 9;
@@ -4333,7 +3976,7 @@ void enemyMove1()
 						hindex += 1;
 						if (hindex >= 6)
 						{
-							PlaySound("Player-Death-Scream-Sound-Effect-Third-Variation.wav", NULL, SND_ASYNC);
+							playSfx("Player-Death-Scream-Sound-Effect-Third-Variation.wav");
 							standPosition = false;
 							runrevcheck = false;
 							runforcheck = false;
@@ -4345,12 +3988,12 @@ void enemyMove1()
 						}
 
 					}
-					if (attackFIRE == true)
+					if (atkFire)
 					{
 						//bossX1 = false;
 						hit4++;
 						bosscount4++;
-						if (bosscount4 >= 1 && hit4 == 12)
+						if (bosscount4 >= 1 && hit4 >= 12)
 						{
 							//showEnemy1 = false;
 							//treasurecheck++;
@@ -4361,18 +4004,18 @@ void enemyMove1()
 							showCoin = false;
 							showCoin2 = false;
 							bosscount4 = 0;
-							PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+							playSfx("success-fanfare-trumpets-6185.wav");
 
 							hit4 = 0;
 						}
 
 					}
-					else if (ICE_ATTACK)
+					else if (atkIce)
 					{
 						//bossX1 = false;
 						hit4++;
 						bosscount4++;
-						if (bosscount4 >= 1 && hit4 == 12)
+						if (bosscount4 >= 1 && hit4 >= 12)
 						{
 							//showboss1 = false;
 							//treasurecheck++;
@@ -4384,17 +4027,17 @@ void enemyMove1()
 							showCoin = false;
 							showCoin2 = false;
 							hit4 = 0;
-							PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+							playSfx("success-fanfare-trumpets-6185.wav");
 						}
 					}
-					else if (normal_attack)
+					else if (atkNormal)
 					{
 						if (n >= 2)
 						{
 							//bossX1 = false;
 							hit4++;
 							bosscount4++;
-							if (bosscount4 >= 1 && hit4 == 12)
+							if (bosscount4 >= 1 && hit4 >= 12)
 							{
 								//treasurecheck++;
 								bosscount4 = 0;
@@ -4405,7 +4048,7 @@ void enemyMove1()
 								showCoin = false;
 								showCoin2 = false;
 								hit4 = 0;
-								PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+								playSfx("success-fanfare-trumpets-6185.wav");
 								//showBoss1 = true;
 							}
 							n = 0;
@@ -4422,12 +4065,12 @@ void enemyMove1()
 				if (bossX7 <= assCoX + 140)
 				{
 				bossX7 += 6;
-				if (attackFIRE == true)
+				if (atkFire)
 				{
 				//bossX1 = false;
 				hit4++;
 				bosscount4++;
-				if (bosscount4 >= 1 && hit4 == 12)
+				if (bosscount4 >= 1 && hit4 >= 12)
 				{
 				//showEnemy1 = false;
 				//treasurecheck++;
@@ -4438,18 +4081,18 @@ void enemyMove1()
 				showCoin = false;
 				showCoin2 = false;
 				bosscount4 = 0;
-				PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+				playSfx("success-fanfare-trumpets-6185.wav");
 
 				hit4 = 0;
 				}
 
 				}
-				else if (ICE_ATTACK)
+				else if (atkIce)
 				{
 				//bossX1 = false;
 				hit4++;
 				bosscount4++;
-				if (bosscount4 >= 1 && hit4 == 12)
+				if (bosscount4 >= 1 && hit4 >= 12)
 				{
 				//showboss1 = false;
 				//treasurecheck++;
@@ -4461,17 +4104,17 @@ void enemyMove1()
 				showCoin = false;
 				showCoin2 = false;
 				hit4 = 0;
-				PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+				playSfx("success-fanfare-trumpets-6185.wav");
 				}
 				}
-				else if (normal_attack)
+				else if (atkNormal)
 				{
 				if (n >= 2)
 				{
 				//bossX1 = false;
 				hit4++;
 				bosscount4++;
-				if (bosscount4 >= 1 && hit4 == 12)
+				if (bosscount4 >= 1 && hit4 >= 12)
 				{
 				//treasurecheck++;
 				bosscount4 = 0;
@@ -4482,7 +4125,7 @@ void enemyMove1()
 				showCoin = false;
 				showCoin2 = false;
 				hit4 = 0;
-				PlaySound("success-fanfare-trumpets-6185.wav", NULL, SND_ASYNC);
+				playSfx("success-fanfare-trumpets-6185.wav");
 				//showBoss1 = true;
 				}
 				n = 0;
@@ -4540,28 +4183,28 @@ void setEnemyVariables()
 	{
 		enemyX1 = screenWidth + rand() % 100;
 		enemyY1 = 70 + rand() % 10;
-		enemyIndex1 = rand() % 100;
+		enemyIndex1 = rand() % 8;
 		showEnemy1 = true;
 	}
 	else if (showEnemy2)
 	{
 		enemyX3 = screenWidth + rand() % 100;
 		enemyY3 = 250 + rand() % 10;
-		enemyIndex3 = rand() % 100;
+		enemyIndex3 = rand() % 8;
 		showEnemy2 = true;
 	}
 	else if (showEnemy3)
 	{
 		enemyX5 = screenWidth + rand() % 100;
 		enemyY5 = 250 + rand() % 10;
-		enemyIndex5 = rand() % 100;
+		enemyIndex5 = rand() % 12;
 		showEnemy3 = true;
 	}
 	else if (showEnemy4)
 	{
 		enemyX7 = screenWidth + rand() % 100;
 		enemyY7 = 250 + rand() % 10;
-		enemyIndex7 = rand() % 100;
+		enemyIndex7 = rand() % 8;
 		showEnemy4 = true;
 	}
 }
@@ -4572,14 +4215,14 @@ void setBossVariables()
 	{
 		bossX1 = screenWidth + rand() % 100;
 		bossY1 = 180 + rand() % 10;
-		bossIndex1 = rand() % 100;
+		bossIndex1 = rand() % 7;
 		showBoss1 = true;
 	}
 	else if (showBoss2)
 	{
 		bossX3 = screenWidth + rand() % 100;
 		bossY3 = 180 + rand() % 10;
-		bossIndex3 = rand() % 100;
+		bossIndex3 = rand() % 7;
 		showBoss2 = true;
 
 	}
@@ -4587,7 +4230,7 @@ void setBossVariables()
 	{
 		bossX5 = screenWidth + rand() % 100;
 		bossY5 = 180 + rand() % 10;
-		bossIndex5 = rand() % 100;
+		bossIndex5 = rand() % 7;
 		showBoss3 = true;
 
 	}
@@ -4595,7 +4238,7 @@ void setBossVariables()
 	{
 		bossX7 = screenWidth + rand() % 100;
 		bossY7 = 180 + rand() % 10;
-		bossIndex7 = rand() % 100;
+		bossIndex7 = rand() % 8;
 		showBoss4 = true;
 
 	}
@@ -4608,7 +4251,7 @@ void setCoinVariables()
 
 		cx = 1200 + rand() % 100 + 50;
 		cy = 73 + rand() % 10;
-		coinindex = rand() % 100;
+		coinindex = rand() % 7;
 		showCoin = true;
 
 	}
@@ -4616,7 +4259,7 @@ void setCoinVariables()
 	{
 		cx2 = 1200 + rand() % 100 + 50;
 		cy2 = 200 + rand() % 10;
-		coinindex = rand() % 100;
+		coinindex = rand() % 7;
 		showCoin2 = true;
 	}
 }
@@ -4638,7 +4281,7 @@ void setSnakeVariables()
 	{
 		snakeX = screenWidth + rand() % 100;
 		snakeY = 120 + rand() % 10;
-		snakeIndex = rand() % 100;
+		snakeIndex = rand() % 9;
 		showSnake = true;
 	}
 
@@ -4671,7 +4314,7 @@ void setEagleVariables()
 	{
 		eagle_[j].eagleX = screenWidth + rand() % 100;
 		eagle_[j].eagleY = 70 + rand() % 100;
-		eagle_[j].eagleIndex = rand() % 10000;
+		eagle_[j].eagleIndex = 0;
 		eagle_[j].eagleShow = true;
 	}
 }
@@ -4681,9 +4324,7 @@ void bombchange()
 	//asd -= 5;
 	if (eaglec == true)
 	{
-		ex -= edx;
-		if (ex == 400)
-			bomb = true;
+		// eagle flight + bomb release now run in moveCharacters()
 	}
 	if (bomb == true)
 	{
@@ -4718,16 +4359,9 @@ PlaySound("music\\r.wav", NULL, SND_LOOP | SND_ASYNC);
 
 int main()
 {
-	///srand((unsigned)time(NULL));
-	positionfunction();
-	iSetTimer(20, render);
-	//place your own initialization codes here.
-	iSetTimer(50, changecolor);
+	srand((unsigned)time(NULL));            // was commented out: every run had the same "random" spawns
+	gamesave = hasSavedGame() ? 1 : 0;      // "Continue" now survives restarting the program
 
-
-
-	//setAll();
-	//iSetTimer(25, bgchange);
 	setEnemyVariables();
 	setBossVariables();
 	setCoinVariables();
@@ -4735,48 +4369,17 @@ int main()
 	setCactusVariables();
 	setThornVariables();
 	setSnakeVariables();
+
+	// 7 timers (iGraphics supports 10).  Movement/scrolling/jump run in playerTick() from
+	// real elapsed time; the rest keep their original cadence except the animation ones.
+	iSetTimer(16, playerTick);
+	iSetTimer(50, changecolor);
 	iSetTimer(200, bombchange);
-	
-	//imgposf();
-	//iSetTimer(5100, MUSIC);
-	//iSetTimer(50, cactusmove);
-	iSetTimer(15, change);
-	//iSetTimer(1, enemyMove);
+	iSetTimer(100, change);        // idle animation (was 15 ms)
 	iSetTimer(60, enemyMove1);
-	//iSetTimer(75, bossMove1);
-	//iSetTimer(50, plusMove);
-	//iSetTimer(5, eagleMove);
-	//iSetTimer(40, steel);
-	iSetTimer(1, heroAttack);
+	iSetTimer(40, heroAttack);     // attack/chest animation (was 1 ms)
 	iSetTimer(30, coinMove1);
-	/*if (!ICE_ATTACK)
-	PlaySound("music\\menu.wav", NULL, SND_LOOP | SND_ASYNC);*/
-	//iSetTimer(50, E_attack);
-	//iSetTimer(100, N_Attack);
-	//iSetTimer(70, I_Attack);
-	//iSetTimer(10, enemyVanish);
-	//iSetTimer(15, assjump);
 
-	//iInitialize(width * 200, 600, "demooo");
-
-	//return 0;
-	/*if (musicone)
-	{
-	PlaySound("music\\menu.wav", NULL, SND_LOOP);
-	//PlaySound("music\\1", NULL, SND_LOOP | SND_ASYNC);
-	}
-	else if (musictwo)
-	{
-	PlaySound("music\\r.wav", NULL, SND_LOOP);
-	}*/
-	//if (gamestate==0)
-	//PlaySound("music\\menu.wav", NULL, SND_LOOP | SND_ASYNC);
-
-	/*else if (musictwo)
-	PlaySound("music\\r.wav", NULL, SND_LOOP);*/
-
-	//else if (gameover)
-	//game = false;
 	iInitialize(width * 200, 700, "Assassin's Creed-The Missing Pieces");
 	iStart();
 	return 0;

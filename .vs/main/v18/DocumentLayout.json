@@ -1,0 +1,41 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Projects\\Assassins\\Assassin_s Creed- The missing pieces\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9C249749-C2BF-43FD-BA24-C501CDF9D57A}|main\\main.vcxproj|D:\\Projects\\Assassins\\Assassin_s Creed- The missing pieces\\main\\iMain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{9C249749-C2BF-43FD-BA24-C501CDF9D57A}|main\\main.vcxproj|solutionrelative:main\\iMain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "iMain.cpp",
+              "DocumentMoniker": "D:\\Projects\\Assassins\\Assassin_s Creed- The missing pieces\\main\\iMain.cpp",
+              "RelativeDocumentMoniker": "main\\iMain.cpp",
+              "ToolTip": "D:\\Projects\\Assassins\\Assassin_s Creed- The missing pieces\\main\\iMain.cpp",
+              "RelativeToolTip": "main\\iMain.cpp",
+              "ViewState": "AgIAAIQDAAAAAAAAAAArwH0EAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-06T10:58:50.077Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

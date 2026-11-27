@@ -18,6 +18,9 @@
 #include "glaux.h"
 # define STB_IMAGE_IMPLEMENTATION
 # include "stb_image.h"
+#include <string>
+#include <map>
+#include <vector>
 
 int iScreenHeight, iScreenWidth;
 int iMouseX, iMouseY;
@@ -99,35 +102,162 @@ void iResumeTimer(int index){
 //
 //                To disable this feature, put -1 in this parameter
 //
-void iShowBMP2(int x, int y, char filename[], int ignoreColor)
+// ---------------------------------------------------------------------------
+//  Sprite cache
+//
+//  The original iShowBMP2 re-read and re-decoded the BMP from disk on EVERY
+//  call (the scrolling background alone made ~200 file reads per frame) and
+//  crashed with a NULL-pointer dereference when a file was missing.
+//
+//  Now each (file, ignoreColor) pair is decoded once, uploaded as a GL texture
+//  and drawn as a textured quad.  A missing/unreadable file is remembered and
+//  simply skipped.  Quads also clip correctly at the window edges, which
+//  glDrawPixels did not (it dropped the whole image once its origin left the
+//  screen).
+// ---------------------------------------------------------------------------
+struct iSprite
 {
-    AUX_RGBImageRec *TextureImage;
-    TextureImage = auxDIBImageLoad(filename);
+    unsigned int tex;
+    int w, h;
+};
 
-    int i,j;
-    int width = TextureImage->sizeX;
-    int height = TextureImage->sizeY;
-    int nPixels = width * height;
-    int *rgPixels = new int[nPixels];
+static std::map<std::string, iSprite> iSpriteCache;
+static std::map<std::string, bool> iFileExistsCache;
 
-    for (i = 0, j=0; i < nPixels; i++, j += 3)
+bool iFileExists(const char *filename)
+{
+    std::string key(filename);
+    std::map<std::string, bool>::iterator it = iFileExistsCache.find(key);
+    if (it != iFileExistsCache.end())
+        return it->second;
+
+    DWORD attr = GetFileAttributesA(filename);
+    bool ok = (attr != INVALID_FILE_ATTRIBUTES) && !(attr & FILE_ATTRIBUTE_DIRECTORY);
+    iFileExistsCache[key] = ok;
+    return ok;
+}
+
+static iSprite *iGetSprite(const char *filename, int ignoreColor)
+{
+    char suffix[24];
+    sprintf(suffix, "|%d", ignoreColor);
+    std::string key(filename);
+    key += suffix;
+
+    std::map<std::string, iSprite>::iterator it = iSpriteCache.find(key);
+    if (it != iSpriteCache.end())
+        return &it->second;
+
+    iSprite sp;
+    sp.tex = 0;
+    sp.w = 0;
+    sp.h = 0;
+
+    // Decode order: stb_image first (handles 24/32-bit, palette and RLE BMPs), glaux only as a
+    // fallback.  glaux rejects some valid BMP variants with "Failed to open DIB file ..." and
+    // we never hand it a file that doesn't exist (that is what produced the message box).
+    std::vector<unsigned char> px;
+    int w = 0, h = 0;
+    bool ok = false;
+
+    if (iFileExists(filename))
     {
-        int rgb = 0;
-        for(int k = 2; k >= 0; k--)
+        int bpp = 0;
+        unsigned char *data = stbi_load(filename, &w, &h, &bpp, 4);   // rows are top-down
+        if (data)
         {
-            rgb = ((rgb << 8) | TextureImage->data[j+k]);
+            px.resize((size_t)w * h * 4);
+            for (int row = 0; row < h; row++)
+            {
+                const unsigned char *srcRow = data + (size_t)row * w * 4;
+                unsigned char *dstRow = &px[(size_t)(h - 1 - row) * w * 4];   // GL wants bottom-up
+                for (int col = 0; col < w; col++)
+                {
+                    unsigned char r = srcRow[col * 4], g = srcRow[col * 4 + 1], b = srcRow[col * 4 + 2];
+                    int rgb = (b << 16) | (g << 8) | r;
+                    dstRow[col * 4 + 0] = r;
+                    dstRow[col * 4 + 1] = g;
+                    dstRow[col * 4 + 2] = b;
+                    dstRow[col * 4 + 3] = (rgb == ignoreColor) ? 0 : 255;
+                }
+            }
+            stbi_image_free(data);
+            ok = true;
         }
-
-        rgPixels[i] = (rgb == ignoreColor) ? 0 : 255;
-        rgPixels[i] = ((rgPixels[i] << 24) | rgb);
+        else
+        {
+            AUX_RGBImageRec *img = auxDIBImageLoad(filename);
+            if (img)
+            {
+                if (img->data && img->sizeX > 0 && img->sizeY > 0)
+                {
+                    w = img->sizeX; h = img->sizeY;
+                    px.resize((size_t)w * h * 4);
+                    for (int i = 0; i < w * h; i++)
+                    {
+                        unsigned char r = img->data[i * 3], g = img->data[i * 3 + 1], b = img->data[i * 3 + 2];
+                        int rgb = (b << 16) | (g << 8) | r;
+                        px[i * 4 + 0] = r; px[i * 4 + 1] = g; px[i * 4 + 2] = b;
+                        px[i * 4 + 3] = (rgb == ignoreColor) ? 0 : 255;
+                    }
+                    ok = true;
+                }
+                if (img->data) free(img->data);
+                free(img);
+            }
+        }
+        if (!ok)
+            fprintf(stderr, "[sprite] cannot decode image: %s\n", filename);
     }
 
-    glRasterPos2f(x, y);
-    glDrawPixels(width, height, GL_RGBA, GL_UNSIGNED_BYTE, rgPixels);
+    if (ok)
+    {
+        glGenTextures(1, &sp.tex);
+        glBindTexture(GL_TEXTURE_2D, sp.tex);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, &px[0]);
+        sp.w = w;
+        sp.h = h;
+    }
 
-    delete []rgPixels;
-    free(TextureImage->data);
-    free(TextureImage);
+    // failures are cached too, so a missing file costs one disk probe, not one per frame
+    return &(iSpriteCache[key] = sp);
+}
+
+static void iDrawSprite(int x, int y, const iSprite *sp, bool flipHorizontal)
+{
+    if (!sp || !sp->tex)
+        return;
+
+    float s0 = flipHorizontal ? 1.0f : 0.0f;
+    float s1 = flipHorizontal ? 0.0f : 1.0f;
+
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, sp->tex);
+    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+
+    glBegin(GL_QUADS);
+        glTexCoord2f(s0, 0.0f); glVertex2f((float)x,         (float)y);
+        glTexCoord2f(s1, 0.0f); glVertex2f((float)(x + sp->w), (float)y);
+        glTexCoord2f(s1, 1.0f); glVertex2f((float)(x + sp->w), (float)(y + sp->h));
+        glTexCoord2f(s0, 1.0f); glVertex2f((float)x,         (float)(y + sp->h));
+    glEnd();
+
+    glDisable(GL_TEXTURE_2D);
+}
+
+void iShowBMP2(int x, int y, char filename[], int ignoreColor)
+{
+    iDrawSprite(x, y, iGetSprite(filename, ignoreColor), false);
+}
+
+// same as iShowBMP2 but mirrored left<->right (used when a left-facing frame doesn't exist)
+void iShowBMP2Flip(int x, int y, char filename[], int ignoreColor)
+{
+    iDrawSprite(x, y, iGetSprite(filename, ignoreColor), true);
 }
 
 void iShowBMP(int x, int y, char filename[])
@@ -135,32 +265,47 @@ void iShowBMP(int x, int y, char filename[])
     iShowBMP2(x, y, filename, -1 /* ignoreColor */);
 }
 
+// iLoadImage used to create a brand-new GL texture on every call and never freed
+// it.  iDraw() calls it every frame, so memory/VRAM grew by whole 1200x700 images
+// dozens of times per second.  Textures are now cached per filename, and a failed
+// load (missing file) returns 0 instead of uploading garbage.
+static std::map<std::string, unsigned int> iImageCache;
+
 unsigned int iLoadImage(char filename[])
 {
-	int width, height, bpp;
+	std::string key(filename);
+	std::map<std::string, unsigned int>::iterator it = iImageCache.find(key);
+	if (it != iImageCache.end())
+		return it->second;
 
-	unsigned int texture;
+	int width = 0, height = 0, bpp = 0;
+	unsigned int texture = 0;
 
-	BYTE* data(0);
-	data = stbi_load(filename, &width, &height, &bpp, 4);
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D,
-		0,
-		GL_RGBA,
-		width, height,
-		0,
-		GL_RGBA,
-		GL_UNSIGNED_BYTE,
-		data);
+	unsigned char* data = stbi_load(filename, &width, &height, &bpp, 4);
+	if (data)
+	{
+		glGenTextures(1, &texture);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		glTexImage2D(GL_TEXTURE_2D,
+			0,
+			GL_RGBA,
+			width, height,
+			0,
+			GL_RGBA,
+			GL_UNSIGNED_BYTE,
+			data);
 
-	stbi_image_free(data);
+		stbi_image_free(data);
+	}
 
+	iImageCache[key] = texture;
 	return texture;
 }
 
 void iShowImage(int x, int y, int width, int height, unsigned int texture)
 {
+	if (texture == 0)
+		return;
 
 	glEnable(GL_TEXTURE_2D);
 
@@ -449,6 +594,17 @@ void animFF(void)
         ifft = 1;
         iClear();
     }
+
+    // Cap redraws at ~60 fps.  Without this the idle callback re-rendered as fast as the
+    // CPU allowed, pegging a core at 100% and making frame pacing uneven.
+    static DWORD lastFrame = 0;
+    DWORD now = GetTickCount();
+    if ((DWORD)(now - lastFrame) < 15)
+    {
+        Sleep(1);
+        return;
+    }
+    lastFrame = now;
     glutPostRedisplay();
 }
 
