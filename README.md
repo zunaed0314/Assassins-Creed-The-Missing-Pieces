@@ -610,9 +610,9 @@ Potential improvements for future versions:
 
 ## 13. Author
 
-**Developer:** [Your Name]
+**Developer:** [Zunaed Aman]
 
-**GitHub:** [Your GitHub Profile]
+**GitHub:** [https://github.com/zunaed0314]
 
 ## 14. License
 
